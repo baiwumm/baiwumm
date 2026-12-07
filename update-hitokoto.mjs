@@ -1,10 +1,9 @@
 // Local: infisical run --env prod -- node update-hitokoto.mjs（见 AGENTS.md）
-// 或退路：node --env-file=.env update-hitokoto.mjs
 const GIST_ID = "affd7cb848230b61febf54339a26bfae";
 const TOKEN = process.env.GH_TOKEN;
 
 if (!TOKEN) {
-  console.error("GH_TOKEN is required. Run with: node --env-file=.env update-hitokoto.mjs");
+  console.error("GH_TOKEN is required. Run with: infisical run --env prod -- node update-hitokoto.mjs");
   process.exit(1);
 }
 
