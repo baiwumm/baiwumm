@@ -5,6 +5,10 @@ node_modules/
 .env*
 !.env.example
 
+# Infisical CLI link (holds this machine's project-id; public repo must not ship it)
+.infisical.yaml
+.infisical.json
+
 # Logs
 *.log
 
