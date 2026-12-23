@@ -5,7 +5,7 @@ GitHub 个人主页仓库，两个脚本各写一个 Gist：
 | 脚本 | 写什么 | 定时任务 |
 | --- | --- | --- |
 | `update-hitokoto.mjs` | 每日一言（Gist `affd7cb8…`） | `update-hitokoto.yml`，每天一次 |
-| `update-waka.mjs` | WakaTime 近 7 天语言占比（Gist `82bf215f…`） | `update-waka.yml`，每 3 小时 |
+| `update-waka.mjs` | WakaTime 近 7 天语言占比（Gist `82bf215f…`） | `update-waka.yml`，每天一次（UTC 01:17） |
 
 两个 Gist 都钉在个人主页上，不嵌进 README。
 
