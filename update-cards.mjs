@@ -247,26 +247,27 @@ const cards = {
       if (series.length === 0) throw new Error("series 为空");
 
       const width = 820;
-      const height = 208;
+      const height = 224;
       const max = Math.max(...series, 1);
       const total = series.reduce((a, b) => a + b, 0);
+      const font = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif";
       const bars = series
         .map((value, i) => {
-          const h = Math.max(2, Math.round((value / max) * 84));
+          const h = Math.max(2, Math.round((value / max) * 86));
           const x = 28 + i * 15;
           return `<rect x="${x}" y="${158 - h}" width="9" height="${h}" rx="2" fill="#4d6bfe" opacity="${(0.35 + (value / max) * 0.65).toFixed(2)}"/>`;
         })
         .join("");
       const rows = models
         .map((model, i) => {
-          const y = 62 + i * 26;
-          const share = total > 0 ? Math.round((model.tokens / total) * 100) : 0;
+          const base = 62 + i * 30;
+          const share = total > 0 ? (model.tokens / total) * 100 : 0;
           const w = Math.max(4, Math.round((share / 100) * 150));
           return [
-            `<text x="500" y="${y}" font-size="13" fill="#1f2328">${escapeXml(trim(model.label, 18))}</text>`,
-            `<rect x="500" y="${y + 6}" width="150" height="5" rx="2.5" fill="#eaeef2"/>`,
-            `<rect x="500" y="${y + 6}" width="${w}" height="5" rx="2.5" fill="#4d6bfe"/>`,
-            `<text x="796" y="${y}" font-size="13" fill="#57606a" text-anchor="end">${compact(model.tokens)}</text>`,
+            `<text x="516" y="${base}" font-size="13" fill="#1f2328" font-family="${font}">${escapeXml(trim(model.label, 20))}</text>`,
+            `<text x="796" y="${base}" font-size="13" fill="#57606a" text-anchor="end" font-family="${font}">${compact(model.tokens)}</text>`,
+            `<rect x="516" y="${base + 7}" width="150" height="5" rx="2.5" fill="#eaeef2"/>`,
+            `<rect x="516" y="${base + 7}" width="${w}" height="5" rx="2.5" fill="#4d6bfe"/>`,
           ].join("");
         })
         .join("");
@@ -274,11 +275,11 @@ const cards = {
       return [
         `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Token usage">`,
         `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="12" fill="#ffffff" stroke="#d0d7de"/>`,
-        `<text x="28" y="34" font-size="14" font-weight="600" fill="#1f2328" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Token usage</text>`,
-        `<text x="28" y="185" font-size="12" fill="#57606a" font-family="ui-sans-serif,system-ui,'Segoe UI',sans-serif">last 30 days · ${compact(total)} tokens</text>`,
+        `<text x="28" y="34" font-size="14" font-weight="600" fill="#1f2328" font-family="${font}">Token usage</text>`,
+        `<text x="28" y="196" font-size="12" fill="#57606a" font-family="${font}">last 30 days · ${compact(total)} tokens</text>`,
         bars,
-        `<line x1="470" y1="24" x2="470" y2="${height - 24}" stroke="#eaeef2"/>`,
-        `<text x="500" y="28" font-size="12" fill="#57606a" font-family="ui-sans-serif,system-ui,'Segoe UI',sans-serif">Top models</text>`,
+        `<line x1="498" y1="24" x2="498" y2="${height - 24}" stroke="#eaeef2"/>`,
+        `<text x="516" y="34" font-size="12" fill="#57606a" font-family="${font}">Top models</text>`,
         rows,
         "</svg>",
       ].join("");
