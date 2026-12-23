@@ -7,7 +7,8 @@
 // 主页 pinned 卡片 = 代码块预览（带行号、不解析 markdown、约露 5 行），
 // 所以除 SVG 卡外都是纯文本，宽度控制在 52 列以内。
 import { writeGist } from "./lib/gist.mjs";
-import { bar, compact, padWidth, relative, sparkline, thousands, trim } from "./lib/text.mjs";
+import { fetchRetry } from "./lib/http.mjs";
+import { bar, barChart, compact, padWidth, relative, trim } from "./lib/text.mjs";
 
 const SITE = "https://app.token-usage.cc";
 const PAGE_TOKEN = process.env.TOKEN_USAGE_PAGE_TOKEN || "tu_page_bOlbNTnYObADlBpAbskviq2h66gHzoGL";
@@ -25,7 +26,7 @@ const ghHeaders = {
 // ---------------------------------------------------------------- 数据源
 
 async function badgeData() {
-  const res = await fetch(`${SITE}/api/badge/data?token=${encodeURIComponent(PAGE_TOKEN)}`, {
+  const res = await fetchRetry(`${SITE}/api/badge/data?token=${encodeURIComponent(PAGE_TOKEN)}`, {
     headers: { Accept: "application/json", "User-Agent": "baiwumm-profile-cards" },
   });
   if (!res.ok) throw new Error(`token-usage 返回 ${res.status}`);
@@ -34,7 +35,7 @@ async function badgeData() {
 }
 
 async function recentCommits(limit = 5) {
-  const res = await fetch(`https://api.github.com/users/${GH_USER}/events/public?per_page=100`, {
+  const res = await fetchRetry(`https://api.github.com/users/${GH_USER}/events/public?per_page=100`, {
     headers: ghHeaders,
   });
   if (!res.ok) throw new Error(`events 返回 ${res.status}`);
@@ -51,14 +52,14 @@ async function recentCommits(limit = 5) {
 
     let commits = [];
     if (before && !/^0+$/.test(before)) {
-      const compare = await fetch(`https://api.github.com/repos/${owner}/${repo}/compare/${before}...${head}`, {
+      const compare = await fetchRetry(`https://api.github.com/repos/${owner}/${repo}/compare/${before}...${head}`, {
         headers: ghHeaders,
       });
       if (compare.ok) commits = (await compare.json()).commits || [];
     }
 
     if (commits.length === 0) {
-      const single = await fetch(`https://api.github.com/repos/${owner}/${repo}/commits/${head}`, {
+      const single = await fetchRetry(`https://api.github.com/repos/${owner}/${repo}/commits/${head}`, {
         headers: ghHeaders,
       });
       if (single.ok) commits = [await single.json()];
@@ -76,28 +77,8 @@ async function recentCommits(limit = 5) {
   return rows;
 }
 
-async function contributionDays() {
-  const query = `query{user(login:"${GH_USER}"){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}`;
-  const res = await fetch("https://api.github.com/graphql", {
-    method: "POST",
-    headers: { ...ghHeaders, "Content-Type": "application/json" },
-    body: JSON.stringify({ query }),
-  });
-  if (!res.ok) throw new Error(`graphql 返回 ${res.status}`);
-
-  const json = await res.json();
-  if (json.errors) throw new Error(`graphql 报错: ${JSON.stringify(json.errors).slice(0, 160)}`);
-
-  const calendar = json.data?.user?.contributionsCollection?.contributionCalendar;
-  const days = (calendar?.weeks || [])
-    .flatMap((week) => week.contributionDays)
-    .sort((a, b) => a.date.localeCompare(b.date));
-
-  return { days, total: Number(calendar?.totalContributions || 0) };
-}
-
 async function wakaProjects() {
-  const res = await fetch("https://wakatime.com/api/v1/users/current/stats/last_7_days", {
+  const res = await fetchRetry("https://wakatime.com/api/v1/users/current/stats/last_7_days", {
     headers: { Authorization: `Bearer ${WAKA_TOKEN}`, "User-Agent": "baiwumm-profile-cards" },
   });
   if (!res.ok) throw new Error(`WakaTime 返回 ${res.status} ${(await res.text()).slice(0, 120)}`);
@@ -108,7 +89,7 @@ async function wakaProjects() {
 }
 
 async function latestPosts(limit = 3) {
-  const res = await fetch(BLOG_RSS, { headers: { "User-Agent": "baiwumm-profile-cards" } });
+  const res = await fetchRetry(BLOG_RSS, { headers: { "User-Agent": "baiwumm-profile-cards" } });
   if (!res.ok) throw new Error(`RSS 返回 ${res.status}`);
 
   const xml = await res.text();
@@ -150,7 +131,7 @@ const cards = {
 
       return [
         "Token 用量 · 近 30 天",
-        sparkline(series, 30),
+        ...barChart(series, 30, 3, true),
         `今天 ${compact(today)}   峰值 ${compact(peak)}   合计 ${compact(sum)}`,
       ].join("\n");
     },
@@ -170,35 +151,6 @@ const cards = {
           (r) =>
             `${padWidth(trim(r.repo, 14), 14)}  ${padWidth(trim(r.message, 24), 24)}  ${padWidth(relative(r.at), 3, { end: false })}`,
         ),
-      ].join("\n");
-    },
-  },
-
-  streak: {
-    gist: "2193eb62167df43d59ce6126faac6b81",
-    file: "🔥 Contribution streak",
-    label: "连续贡献",
-    async render() {
-      const { days, total } = await contributionDays();
-      if (days.length === 0) throw new Error("贡献日历为空");
-
-      // 今天还没提交时，从昨天往前数，否则「连续」会被今天清零。
-      let end = days.length - 1;
-      if (days[end].contributionCount === 0) end -= 1;
-
-      let current = 0;
-      for (let i = end; i >= 0 && days[i].contributionCount > 0; i -= 1) current += 1;
-
-      let longest = 0;
-      let run = 0;
-      for (const day of days) {
-        run = day.contributionCount > 0 ? run + 1 : 0;
-        longest = Math.max(longest, run);
-      }
-
-      return [
-        `连续贡献 ${current} 天`,
-        `近一年 ${thousands(total)} 次 · 最长 ${longest} 天`,
       ].join("\n");
     },
   },
@@ -226,7 +178,7 @@ const cards = {
     file: "✍️ Latest posts",
     label: "最新文章",
     async render() {
-      const posts = await latestPosts(3);
+      const posts = await latestPosts(4);
       if (posts.length === 0) throw new Error("RSS 里没解析出文章");
 
       return [

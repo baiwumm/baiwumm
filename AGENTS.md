@@ -54,11 +54,10 @@ gh workflow run update-cards.yml -R baiwumm/baiwumm -f cards=projects   # WakaTi
 
 | id | 内容 | Gist |
 | --- | --- | --- |
-| `trend` | token 用量近 30 天 sparkline + 今日/峰值/合计 | `0bd0a31a…` |
+| `trend` | token 用量近 30 天柱状图（3 行高，平方根缩放）+ 今日/峰值/合计 | `0bd0a31a…` |
 | `commits` | 最近 5 次提交（events 接口已不给 commits，脚本按 head/before 走 compare） | `ea6a7b68…` |
-| `streak` | 连续贡献天数 + 近一年总数 + 最长连续 | `2193eb62…` |
 | `projects` | WakaTime 近 7 天项目占比 | `14e15ab2…` |
-| `posts` | 博客 RSS 最新 3 篇 | `81c93fb5…` |
+| `posts` | 博客 RSS 最新 4 篇 | `81c93fb5…` |
 | `card` | SVG 卡片（30 天柱状 + Top 模型），唯一能放真图的一张 | `1efa450d…` |
 
 SVG 卡片在 gist 页只会显示源码，要看效果请直接打开 raw 链接（浏览器会渲染 SVG），
