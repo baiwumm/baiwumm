@@ -1,0 +1,34 @@
+name: Update Cards
+
+on:
+  schedule:
+    - cron: '30 23 * * *' # 每天 UTC 23:30 = 北京时间次日 07:30，错开一言/语言/模型三张卡
+  workflow_dispatch:
+    inputs:
+      cards:
+        description: '逗号分隔的卡片 id（trend,commits,streak,projects,posts,card），留空=全部'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  update-cards:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Update Gists
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
+          TOKEN_USAGE_PAGE_TOKEN: ${{ secrets.TOKEN_USAGE_PAGE_TOKEN }}
+          CARDS: ${{ github.event.inputs.cards }}
+        run: node update-cards.mjs ${CARDS:+--only=$CARDS}
