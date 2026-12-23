@@ -28,9 +28,10 @@ infisical run --env prod -- node -e "console.log(!!process.env.GH_TOKEN)"   # �
 infisical run --env prod -- node update-hitokoto.mjs   # 注入式，本机不落盘
 ```
 
-`update-waka.mjs` 本机跑不了：它还要 `WAKATIME_API_KEY`，而这个 key 只存在仓库
-secret 里（Infisical 项目 `baiwumm` 只有 `GH_TOKEN`）。验证走
-`gh workflow run update-waka.yml -R baiwumm/baiwumm`，别在本机硬试。
+`update-waka.mjs` 本机跑不了：它还要 WakaTime 的个人 OAuth token，而这个 token
+只存在仓库 secret `WAKATIME_API_KEY` 里（Infisical 项目 `baiwumm` 只有 `GH_TOKEN`）。
+token 在 https://wakatime.com/oauth 生成，形如 `waka_tok_xxx`；WakaTime 已不接受
+老式 API key 读 stats（会 403）。验证走 `gh workflow run update-waka.yml -R baiwumm/baiwumm`。
 
 ## 约束
 

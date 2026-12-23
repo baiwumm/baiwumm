@@ -24,5 +24,6 @@ jobs:
       - name: Update Gist
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
-          WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }}
+          WAKATIME_API_KEY: ${{ secrets.WAKATIME_API_KEY }} # 值是个人 OAuth token（waka_tok_xxx），不是老式 API key
+          WAKATIME_TOKEN: ${{ secrets.WAKATIME_TOKEN }} # 可选别名，配了就用它
         run: node update-waka.mjs

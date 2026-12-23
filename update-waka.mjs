@@ -2,7 +2,8 @@
 const GIST_ID = "82bf215f73cc88c6563f405d2d3d7845";
 const GIST_FILE = "📊 Weekly development breakdown";
 const TOKEN = process.env.GH_TOKEN;
-const WAKATIME_KEY = process.env.WAKATIME_API_KEY;
+// OAuth token 优先；secret 名沿用 WAKATIME_API_KEY，方便只换值不换流程
+const WAKATIME_KEY = process.env.WAKATIME_TOKEN || process.env.WAKATIME_API_KEY;
 
 if (!TOKEN) {
   console.error("GH_TOKEN is required. Run with: infisical run --env prod -- node update-waka.mjs");
@@ -16,19 +17,32 @@ if (!WAKATIME_KEY) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// WakaTime 现在只准插件用 API key 写心跳，读 stats 必须用个人 OAuth token
+// （wakatime.com/oauth 生成，形如 waka_tok_xxx）。两种都兼容，别再混用。
+const isOAuthToken = WAKATIME_KEY.startsWith("waka_tok_");
+
 // WakaTime 的 stats 接口是异步缓存的：还没算完时返回 202、is_up_to_date=false，
 // 这时直接写会把上一轮的结果原样再写一遍，所以等一会重试。
 async function getLanguages() {
-  const url = `https://wakatime.com/api/v1/users/current/stats/last_7_days?api_key=${encodeURIComponent(WAKATIME_KEY)}`;
+  const endpoint = "https://wakatime.com/api/v1/users/current/stats/last_7_days";
+  const url = isOAuthToken ? endpoint : `${endpoint}?api_key=${encodeURIComponent(WAKATIME_KEY)}`;
+  const headers = isOAuthToken ? { Authorization: `Bearer ${WAKATIME_KEY}` } : {};
 
   let stats;
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const res = await fetch(url);
+    const res = await fetch(url, { headers });
     const body = await res.json();
 
     if (res.status === 429) {
       await sleep(5000);
       continue;
+    }
+    if (res.status === 403 && JSON.stringify(body).includes("API Keys are only for plugins")) {
+      throw new Error(
+        "WakaTime 拒绝了 API key：读 stats 现在只认个人 OAuth token。" +
+          "去 https://wakatime.com/oauth 生成后更新仓库 secret WAKATIME_API_KEY" +
+          "（gh secret set WAKATIME_API_KEY -R baiwumm/baiwumm，值形如 waka_tok_xxx）"
+      );
     }
     if (!res.ok) throw new Error(`WakaTime request failed: ${res.status} ${JSON.stringify(body)}`);
 
