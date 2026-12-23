@@ -37,8 +37,9 @@ token 在 https://wakatime.com/oauth 生成，形如 `waka_tok_xxx`；WakaTime �
 `update-models.mjs` 本机可以直接跑（`infisical run --env prod -- node update-models.mjs`）：
 它读的是 token-usage 的公开页接口 `/api/badge/data`，令牌 `tu_page_…` 本来就印在
 token-usage 的 README 里，不是密钥（可用 `TOKEN_USAGE_PAGE_TOKEN` 覆盖）。
-卡片里的模型图标直接引用 `https://app.token-usage.cc/brand-logos/*`，只取浅色版
-（深色版是反白的，放进浅色主题卡片就没了）；该站点若关掉或改路径，图标会裂但数字不受影响。
+卡片必须是纯文本：主页的 pinned gist 卡片按代码块渲染（带行号、不解析 markdown、
+大约只露 5 行），markdown 表格和 `<img>` 图标到那里只会显示成源码。所以每行就是
+「模型名 + 紧凑 token + 15 格条 + 占比」，靠等宽字符对齐，长度控制在 5 行 52 列。
 
 ## 约束
 

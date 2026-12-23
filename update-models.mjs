@@ -1,7 +1,10 @@
 // Local: infisical run --env prod -- node update-models.mjs（见 AGENTS.md）
 // 数据口径：token-usage 公开页同款接口 /api/badge/data，models 本身已是全历史 Top 5。
+//
+// 输出是纯文本，不是 markdown：主页那张 pinned gist 卡片按代码块渲染（带行号、
+// 不解析 markdown、大约只露 5 行），表格和 <img> 到那儿都会变成源码。
 const GIST_ID = "e5755e2afe8cd8213854ad259433879f";
-const GIST_FILE = "🤖 Top models by tokens.md";
+const GIST_FILE = "🤖 Top models by tokens";
 const API = "https://api.github.com";
 const SITE = "https://app.token-usage.cc";
 // 公开页令牌，本来就连同 /u/ 页面印在 token-usage 的 README 里，不是密钥；
@@ -14,45 +17,6 @@ const PAGE_TOKEN = process.env.TOKEN_USAGE_PAGE_TOKEN || DEFAULT_PAGE_TOKEN;
 if (!TOKEN) {
   console.error("GH_TOKEN is required. Run with: infisical run --env prod -- node update-models.mjs");
   process.exit(1);
-}
-
-// 与 token-usage 的 apps/web/src/lib/sources.ts(MODEL_PREFIX_LOGOS) 保持一致：
-// 模型名前缀 → 品牌图标文件。图标一律按浅色主题取原版——ZCode 和 StepFun 的
-// 深色版是纯白/反白，放进浅色主题的卡片里会直接消失，gist 又没法按主题切换。
-const MODEL_LOGOS = [
-  ["glm", "zcode.svg"],
-  ["z-ai", "zcode.svg"],
-  ["zai", "zcode.svg"],
-  ["deepseek", "deepseek.svg"],
-  ["kimi", "kimi.svg"],
-  ["k3", "kimi.svg"],
-  ["gemini", "gemini.svg"],
-  ["grok", "grok.svg"],
-  ["mimo", "mimo.svg"],
-  ["gpt", "codex.svg"],
-  ["composer", "cursor.svg"],
-  ["claude", "claude-code.svg"],
-  ["step", "stepfun.svg"],
-  ["minimax", "minimax.svg"],
-  ["hy", "hunyuan.svg"],
-  ["nemotron", "nvidia.svg"],
-  ["ling-", "bailing.png"],
-  ["cline-free/", "cline.png"],
-  ["big-pickle", "opencode.png"],
-  ["union-alpha", "opencode.png"],
-  ["x-preview", "opencode.png"],
-  ["space-bunny", "minimax.svg"],
-  ["doubao", "volcano-ark.svg"],
-];
-
-function logoFile(label) {
-  const key = String(label || "").trim().toLowerCase();
-
-  for (const [prefix, file] of MODEL_LOGOS) {
-    if (key.startsWith(prefix)) return file;
-  }
-
-  return null;
 }
 
 // 紧凑写法，和站点 formatTokens(compact) 口径一致，只是保留两位小数：17.54B。
@@ -75,28 +39,40 @@ function compactTokens(value) {
   return String(value);
 }
 
-function escapeCell(text) {
-  return String(text ?? "").replace(/\|/g, "\\|");
+// 省略号占 3 位，所以截断位置是 len - 3。
+function trimLabel(label, len) {
+  return label.length > len ? `${label.slice(0, len - 3)}...` : label;
 }
 
-function renderRow(model, total) {
-  const file = logoFile(model.label);
-  const icon = file
-    ? `<img width="16" height="16" src="${SITE}/brand-logos/${file}" alt="">`
-    : "";
-  const percent = total > 0 ? (model.tokens / total) * 100 : 0;
+function generateBarChart(percent, size) {
+  const syms = "░▏▎▍▌▋▊▉█";
 
-  return `${icon} | ${escapeCell(model.label)} | ${compactTokens(model.tokens)} | ${percent.toFixed(1)}%`;
+  const frac = Math.floor((size * 8 * percent) / 100);
+  const barsFull = Math.floor(frac / 8);
+  if (barsFull >= size) {
+    return syms.substring(8, 9).repeat(size);
+  }
+  const semi = frac % 8;
+
+  return [syms.substring(8, 9).repeat(barsFull), syms.substring(semi, semi + 1)]
+    .join("")
+    .padEnd(size, syms.substring(0, 1));
 }
 
-function render(content) {
-  const rows = content.models.map((model) => `| ${renderRow(model, content.total)} |`);
+// 每行：名称 20 格 + Token 右对齐 + 15 格条 + 占比，总宽 52，正好不折行。
+function render({ models, total }) {
+  return models
+    .map((model) => {
+      const percent = total > 0 ? (model.tokens / total) * 100 : 0;
 
-  return [
-    "| | 模型 | Token | 占比 |",
-    "| :-- | :-- | --: | --: |",
-    ...rows,
-  ].join("\n");
+      return [
+        trimLabel(model.label, 20).padEnd(20),
+        compactTokens(model.tokens).padStart(6),
+        generateBarChart(percent, 15),
+        `${percent.toFixed(1).padStart(4)}%`,
+      ].join("  ");
+    })
+    .join("\n");
 }
 
 async function getModels() {
