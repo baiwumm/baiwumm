@@ -1,7 +1,13 @@
 # AGENTS.md
 
-GitHub 个人主页仓库：`update-hitokoto.mjs` 把一言写进 Gist，定时任务见
-`.github/workflows/update-hitokoto.yml`。
+GitHub 个人主页仓库，两个脚本各写一个 Gist：
+
+| 脚本 | 写什么 | 定时任务 |
+| --- | --- | --- |
+| `update-hitokoto.mjs` | 每日一言（Gist `affd7cb8…`） | `update-hitokoto.yml`，每天一次 |
+| `update-waka.mjs` | WakaTime 近 7 天语言占比（Gist `82bf215f…`） | `update-waka.yml`，每 3 小时 |
+
+两个 Gist 都钉在个人主页上，不嵌进 README。
 
 ## 密钥
 
@@ -22,9 +28,13 @@ infisical run --env prod -- node -e "console.log(!!process.env.GH_TOKEN)"   # �
 infisical run --env prod -- node update-hitokoto.mjs   # 注入式，本机不落盘
 ```
 
+`update-waka.mjs` 本机跑不了：它还要 `WAKATIME_API_KEY`，而这个 key 只存在仓库
+secret 里（Infisical 项目 `baiwumm` 只有 `GH_TOKEN`）。验证走
+`gh workflow run update-waka.yml -R baiwumm/baiwumm`，别在本机硬试。
+
 ## 约束
 
 - 需要 `GH_TOKEN` 的命令一律前置 `infisical run --env prod --`，不要用 `export` 或本地 `.env` 代替；本机不保留 `.env`。
 - 密钥不进仓库、聊天、日志；`.env` 与 `.infisical.yaml` 已在 `.gitignore`。
-- 该脚本是真写操作（PATCH Gist），没有 dry-run，别拿它当自检。
+- 两个脚本都是真写操作（PATCH Gist），没有 dry-run，别拿它们当自检。
 - CI 走 GitHub Actions 的 `GH_TOKEN` secret，与 Infisical 无关。
