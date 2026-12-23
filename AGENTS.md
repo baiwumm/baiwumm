@@ -1,13 +1,14 @@
 # AGENTS.md
 
-GitHub 个人主页仓库，两个脚本各写一个 Gist：
+GitHub 个人主页仓库，三个脚本各写一个 Gist：
 
 | 脚本 | 写什么 | 定时任务 |
 | --- | --- | --- |
 | `update-hitokoto.mjs` | 每日一言（Gist `affd7cb8…`） | `update-hitokoto.yml`，每天一次 |
 | `update-waka.mjs` | WakaTime 近 7 天语言占比（Gist `82bf215f…`） | `update-waka.yml`，每天一次（北京 06:00 = UTC 22:00） |
+| `update-models.mjs` | token-usage 全历史 Top 5 模型（Gist `e5755e2a…`） | `update-models.yml`，每天一次（北京 07:00 = UTC 23:00） |
 
-两个 Gist 都钉在个人主页上，不嵌进 README。
+三个 Gist 都钉在个人主页上，不嵌进 README。
 
 ## 密钥
 
@@ -33,9 +34,15 @@ infisical run --env prod -- node update-hitokoto.mjs   # 注入式，本机不�
 token 在 https://wakatime.com/oauth 生成，形如 `waka_tok_xxx`；WakaTime 已不接受
 老式 API key 读 stats（会 403）。验证走 `gh workflow run update-waka.yml -R baiwumm/baiwumm`。
 
+`update-models.mjs` 本机可以直接跑（`infisical run --env prod -- node update-models.mjs`）：
+它读的是 token-usage 的公开页接口 `/api/badge/data`，令牌 `tu_page_…` 本来就印在
+token-usage 的 README 里，不是密钥（可用 `TOKEN_USAGE_PAGE_TOKEN` 覆盖）。
+卡片里的模型图标直接引用 `https://app.token-usage.cc/brand-logos/*`，只取浅色版
+（深色版是反白的，放进浅色主题卡片就没了）；该站点若关掉或改路径，图标会裂但数字不受影响。
+
 ## 约束
 
 - 需要 `GH_TOKEN` 的命令一律前置 `infisical run --env prod --`，不要用 `export` 或本地 `.env` 代替；本机不保留 `.env`。
 - 密钥不进仓库、聊天、日志；`.env` 与 `.infisical.yaml` 已在 `.gitignore`。
-- 两个脚本都是真写操作（PATCH Gist），没有 dry-run，别拿它们当自检。
+- 三个脚本都是真写操作（PATCH Gist），没有 dry-run，别拿它们当自检。
 - CI 走 GitHub Actions 的 `GH_TOKEN` secret，与 Infisical 无关。

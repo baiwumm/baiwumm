@@ -1,0 +1,28 @@
+name: Update Models
+
+on:
+  schedule:
+    - cron: '0 23 * * *' # 每天 UTC 23:00 = 北京时间次日 07:00（与一言 08:00、编码语言 06:00 错开）
+  workflow_dispatch: {} # 可手动触发
+
+permissions:
+  contents: read
+
+jobs:
+  update-gist:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Update Gist
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          TOKEN_USAGE_PAGE_TOKEN: ${{ secrets.TOKEN_USAGE_PAGE_TOKEN }} # 可选，页令牌本来就是公开的，没配就用脚本里的默认值
+        run: node update-models.mjs
