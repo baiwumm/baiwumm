@@ -1,46 +1,33 @@
-// Local: infisical run --env prod -- node update-hitokoto.mjs（见 AGENTS.md）
+// Local: infisical run --env prod -- node update-hitokoto.mjs [--dry-run]（见 AGENTS.md）
+import { isDryRun, writeGist } from "./lib/gist.mjs";
+import { fetchRetry } from "./lib/http.mjs";
+
 const GIST_ID = "affd7cb848230b61febf54339a26bfae";
+const GIST_FILE = "🌱 Daily Quote";
 const TOKEN = process.env.GH_TOKEN;
 
-if (!TOKEN) {
+if (!TOKEN && !isDryRun()) {
   console.error("GH_TOKEN is required. Run with: infisical run --env prod -- node update-hitokoto.mjs");
   process.exit(1);
 }
 
 async function getHitokoto() {
-  const res = await fetch("https://v1.hitokoto.cn/?encode=text");
+  const res = await fetchRetry("https://v1.hitokoto.cn/?encode=text");
+
   if (!res.ok) throw new Error(`Hitokoto request failed: ${res.status}`);
-  return await res.text();
-}
 
-async function updateGist(content) {
-  const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-    method: "PATCH",
-    headers: {
-      Authorization: `token ${TOKEN}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      files: {
-        "🌱 Daily Quote": { content },
-      },
-    }),
-  });
-
-  const data = await res.json();
-  if (!res.ok) {
-    console.error("❌ 更新失败:", data);
-    process.exitCode = 1;
-    return;
-  }
-
-  console.log("✅ Gist 更新成功:", data.html_url);
+  return (await res.text()).trim();
 }
 
 try {
-  const hitokoto = await getHitokoto();
-  await updateGist(hitokoto);
+  await writeGist({
+    token: TOKEN,
+    gistId: GIST_ID,
+    filename: GIST_FILE,
+    content: await getHitokoto(),
+    label: "每日一言",
+  });
 } catch (err) {
-  console.error(err);
+  console.error("❌", err.message);
   process.exitCode = 1;
 }

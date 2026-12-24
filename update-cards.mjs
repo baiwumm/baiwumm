@@ -6,9 +6,9 @@
 //
 // 主页 pinned 卡片 = 代码块预览（带行号、不解析 markdown、约露 5 行），
 // 所以除 SVG 卡外都是纯文本，宽度控制在 52 列以内。
-import { writeGist } from "./lib/gist.mjs";
+import { isDryRun, writeGist } from "./lib/gist.mjs";
 import { fetchRetry } from "./lib/http.mjs";
-import { bar, barChart, compact, padWidth, relative, trim } from "./lib/text.mjs";
+import { bar, barChart, compact, padWidth, relative, trim, trimWidth } from "./lib/text.mjs";
 
 const SITE = "https://app.token-usage.cc";
 const PAGE_TOKEN = process.env.TOKEN_USAGE_PAGE_TOKEN || "tu_page_bOlbNTnYObADlBpAbskviq2h66gHzoGL";
@@ -105,9 +105,8 @@ async function latestPosts(limit = 3) {
       .trim();
     const pub = item.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1] || "";
     const date = new Date(pub);
-    const stamp = Number.isNaN(date.getTime())
-      ? ""
-      : `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    // 按北京日期出「月-日」：CI 跑在 UTC，晚上发的文章用本地时区会差一天。
+    const stamp = Number.isNaN(date.getTime()) ? "" : dayKey(date).slice(5);
 
     return { title, stamp };
   });
@@ -164,7 +163,7 @@ const cards = {
       const sum = series.reduce((a, b) => a + b, 0);
 
       return [
-        "Token 用量 · 近 30 天（截至昨天）",
+        `Token 用量 · 近 ${series.length} 天（截至昨天）`,
         ...barChart(series, 30, 3, true),
         `昨天 ${compact(yesterday)}   峰值 ${compact(peak)}   合计 ${compact(sum)}`,
       ].join("\n");
@@ -183,7 +182,7 @@ const cards = {
         "最近提交",
         ...rows.map(
           (r) =>
-            `${padWidth(trim(r.repo, 14), 14)}  ${padWidth(trim(r.message, 24), 24)}  ${padWidth(relative(r.at), 3, { end: false })}`,
+            `${padWidth(trimWidth(r.repo, 14), 14)}  ${padWidth(trimWidth(r.message, 24), 24)}  ${padWidth(relative(r.at), 3, { end: false })}`,
         ),
       ].join("\n");
     },
@@ -201,7 +200,7 @@ const cards = {
         "近 7 天 · 项目",
         ...projects.map(
           (p) =>
-            `${padWidth(trim(p.name, 16), 16)}  ${padWidth(trim(p.text, 13), 13, { end: false })}  ${bar(p.percent, 12)}  ${String(p.percent.toFixed(1)).padStart(4)}%`,
+            `${padWidth(trimWidth(p.name, 16), 16)}  ${padWidth(trimWidth(p.text, 13), 13, { end: false })}  ${bar(p.percent, 12)}  ${String(p.percent.toFixed(1)).padStart(4)}%`,
         ),
       ].join("\n");
     },
@@ -217,7 +216,7 @@ const cards = {
 
       return [
         "baiwumm.com · 最新文章",
-        ...posts.map((p) => `${p.stamp}  ${trim(p.title, 34)}`),
+        ...posts.map((p) => `${p.stamp}  ${trimWidth(p.title, 34)}`),
       ].join("\n");
     },
   },
@@ -236,6 +235,10 @@ const cards = {
       const height = 224;
       const max = Math.max(...series, 1);
       const total = series.reduce((a, b) => a + b, 0);
+      // 模型是「全历史」口径，占比的分母得用接口的 totals，不能拿 30 天合计；
+      // 轨道只有 150 宽，横条必须夹住，否则最大的模型会冲出卡片。
+      const modelTotal =
+        Number(data.totals?.tokens ?? 0) || models.reduce((sum, model) => sum + (Number(model.tokens) || 0), 0);
       const font = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif";
       const bars = series
         .map((value, i) => {
@@ -247,8 +250,8 @@ const cards = {
       const rows = models
         .map((model, i) => {
           const base = 62 + i * 30;
-          const share = total > 0 ? (model.tokens / total) * 100 : 0;
-          const w = Math.max(4, Math.round((share / 100) * 150));
+          const share = modelTotal > 0 ? (model.tokens / modelTotal) * 100 : 0;
+          const w = Math.max(4, Math.min(150, Math.round((share / 100) * 150)));
           return [
             `<text x="516" y="${base}" font-size="13" fill="#1f2328" font-family="${font}">${escapeXml(trim(model.label, 20))}</text>`,
             `<text x="796" y="${base}" font-size="13" fill="#57606a" text-anchor="end" font-family="${font}">${compact(model.tokens)}</text>`,
@@ -292,7 +295,7 @@ if (unknown.length > 0) {
   process.exit(1);
 }
 
-if (!GH_TOKEN) {
+if (!GH_TOKEN && !isDryRun()) {
   console.error("GH_TOKEN is required. Run with: infisical run --env prod -- node update-cards.mjs");
   process.exit(1);
 }

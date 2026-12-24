@@ -32,6 +32,9 @@ infisical run --env prod -- node -e "console.log(!!process.env.GH_TOKEN)"   # �
 infisical run --env prod -- node update-hitokoto.mjs   # 注入式，本机不落盘
 ```
 
+调格式时加 `--dry-run`：只把渲染结果打到终端、不写 Gist（也不要求 `GH_TOKEN`），
+例如 `node update-cards.mjs --only=trend,posts --dry-run`。
+
 `update-waka.mjs` 本机跑不了：它还要 WakaTime 的个人 OAuth token，而这个 token
 只存在仓库 secret `WAKATIME_API_KEY` 里（Infisical 项目 `baiwumm` 只有 `GH_TOKEN`）。
 token 在 https://wakatime.com/oauth 生成，形如 `waka_tok_xxx`；WakaTime 已不接受
@@ -69,5 +72,5 @@ SVG 卡片在 gist 页只会显示源码，要看效果请直接打开 raw 链�
 
 - 需要 `GH_TOKEN` 的命令一律前置 `infisical run --env prod --`，不要用 `export` 或本地 `.env` 代替；本机不保留 `.env`。
 - 密钥不进仓库、聊天、日志；`.env` 与 `.infisical.yaml` 已在 `.gitignore`。
-- 所有脚本都是真写操作（PATCH Gist），没有 dry-run，别拿它们当自检。
+- 脚本默认是真写操作（PATCH Gist）；要自检就用 `--dry-run`，不要拿真跑当自检。
 - CI 走 GitHub Actions 的 `GH_TOKEN` secret，与 Infisical 无关。

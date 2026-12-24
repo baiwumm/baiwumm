@@ -1,11 +1,16 @@
-// Local: infisical run --env prod -- node update-waka.mjs（见 AGENTS.md；本机没有 WAKATIME_API_KEY，见该文件）
+// Local: infisical run --env prod -- node update-waka.mjs [--dry-run]（见 AGENTS.md；
+// 本机没有 WAKATIME_API_KEY，要用 CI 或把 token 注进环境）
+import { isDryRun, writeGist } from "./lib/gist.mjs";
+import { fetchRetry } from "./lib/http.mjs";
+import { bar, padWidth, trimWidth } from "./lib/text.mjs";
+
 const GIST_ID = "82bf215f73cc88c6563f405d2d3d7845";
 const GIST_FILE = "📊 Weekly development breakdown";
 const TOKEN = process.env.GH_TOKEN;
 // OAuth token 优先；secret 名沿用 WAKATIME_API_KEY，方便只换值不换流程
 const WAKATIME_KEY = process.env.WAKATIME_TOKEN || process.env.WAKATIME_API_KEY;
 
-if (!TOKEN) {
+if (!TOKEN && !isDryRun()) {
   console.error("GH_TOKEN is required. Run with: infisical run --env prod -- node update-waka.mjs");
   process.exit(1);
 }
@@ -26,11 +31,11 @@ const isOAuthToken = WAKATIME_KEY.startsWith("waka_tok_");
 async function getLanguages() {
   const endpoint = "https://wakatime.com/api/v1/users/current/stats/last_7_days";
   const url = isOAuthToken ? endpoint : `${endpoint}?api_key=${encodeURIComponent(WAKATIME_KEY)}`;
-  const headers = isOAuthToken ? { Authorization: `Bearer ${WAKATIME_KEY}` } : {};
+  const headers = { ...(isOAuthToken ? { Authorization: `Bearer ${WAKATIME_KEY}` } : {}) };
 
   let stats;
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const res = await fetch(url, { headers });
+    const res = await fetchRetry(url, { headers });
     const body = await res.json();
 
     if (res.status === 429) {
@@ -55,61 +60,17 @@ async function getLanguages() {
   return stats?.languages ?? [];
 }
 
-// 省略号占 3 位，所以截断位置是 len - 3。
-function trimRightStr(str, len) {
-  return str.length > len ? str.substring(0, len - 3) + "..." : str;
-}
-
-function generateBarChart(percent, size) {
-  const syms = "░▏▎▍▌▋▊▉█";
-
-  const frac = Math.floor((size * 8 * percent) / 100);
-  const barsFull = Math.floor(frac / 8);
-  if (barsFull >= size) {
-    return syms.substring(8, 9).repeat(size);
-  }
-  const semi = frac % 8;
-
-  return [syms.substring(8, 9).repeat(barsFull), syms.substring(semi, semi + 1)]
-    .join("")
-    .padEnd(size, syms.substring(0, 1));
-}
-
 function formatLines(languages) {
   return languages
     .slice(0, 5)
     .map(({ name, percent, text: time }) =>
       [
-        trimRightStr(name, 10).padEnd(10),
+        padWidth(trimWidth(name, 10), 10),
         String(time ?? "").padEnd(14),
-        generateBarChart(percent, 21),
-        String(percent.toFixed(1)).padStart(5) + "%",
+        bar(percent, 21),
+        `${String(percent.toFixed(1)).padStart(5)}%`,
       ].join(" ")
     );
-}
-
-async function updateGist(content) {
-  const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
-    method: "PATCH",
-    headers: {
-      Authorization: `token ${TOKEN}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      files: {
-        [GIST_FILE]: { content },
-      },
-    }),
-  });
-
-  const data = await res.json();
-  if (!res.ok) {
-    console.error("❌ 更新失败:", data);
-    process.exitCode = 1;
-    return;
-  }
-
-  console.log("✅ Gist 更新成功:", data.html_url);
 }
 
 try {
@@ -117,9 +78,15 @@ try {
   if (languages.length === 0) {
     console.warn("⚠️ WakaTime 没返回语言数据，跳过本次更新");
   } else {
-    await updateGist(formatLines(languages).join("\n"));
+    await writeGist({
+      token: TOKEN,
+      gistId: GIST_ID,
+      filename: GIST_FILE,
+      content: formatLines(languages).join("\n"),
+      label: "编程语言",
+    });
   }
 } catch (err) {
-  console.error(err);
+  console.error("❌", err.message);
   process.exitCode = 1;
 }
