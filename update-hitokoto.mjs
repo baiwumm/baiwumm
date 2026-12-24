@@ -1,5 +1,6 @@
 // Local: infisical run --env prod -- node update-hitokoto.mjs [--dry-run]（见 AGENTS.md）
-// 渲染成「句子 + —— 出处」两行；句子限长，中文一格两列，超了会把卡片撑折行。
+// 限定文学 / 诗词 / 哲学三类（默认池子会出「蜥蜴真帅。」这类），渲染成
+// 「句子 + —— 出处」两行；句子限长，中文一格两列，超了会把卡片撑折行。
 import { isDryRun, writeGist } from "./lib/gist.mjs";
 import { fetchRetry } from "./lib/http.mjs";
 import { displayWidth, trimWidth } from "./lib/text.mjs";
@@ -14,8 +15,8 @@ if (!TOKEN && !isDryRun()) {
 }
 
 async function getQuote() {
-  // 类型不限定，用接口默认池子；min/max_length 保证句子一行放得下
-  const res = await fetchRetry("https://v1.hitokoto.cn/?encode=json&min_length=6&max_length=24");
+  // c=d 文学、c=i 诗词、c=k 哲学；min/max_length 保证句子一行放得下
+  const res = await fetchRetry("https://v1.hitokoto.cn/?encode=json&c=d&c=i&c=k&min_length=6&max_length=24");
   if (!res.ok) throw new Error(`Hitokoto request failed: ${res.status}`);
 
   const data = await res.json();

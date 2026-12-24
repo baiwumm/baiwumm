@@ -6,7 +6,7 @@ GitHub 个人主页仓库。主页钉了六张卡：一言、Top 模型各一个
 
 | 脚本 | 写什么 | 定时任务 |
 | --- | --- | --- |
-| `update-hitokoto.mjs` | 每日一言，带出处（Gist `affd7cb8…`） | `update-hitokoto.yml`，每天一次（北京 04:00 = UTC 20:00） |
+| `update-hitokoto.mjs` | 每日一言，限定文学/诗词/哲学、带出处（Gist `affd7cb8…`） | `update-hitokoto.yml`，每天一次（北京 04:00 = UTC 20:00） |
 | `update-waka.mjs` | WakaTime 近 7 天语言占比（Gist `82bf215f…`，当前未钉） | `update-waka.yml`，每天一次（北京 04:15 = UTC 20:15） |
 | `update-models.mjs` | token-usage 全历史 Top 5 模型（Gist `e5755e2a…`） | `update-models.yml`，每天一次（北京 04:30 = UTC 20:30） |
 | `update-cards.mjs` | 趋势 / 提交 / 项目 / 文章 / SVG 五张（见下） | `update-cards.yml`，每天一次（北京 05:00 = UTC 21:00） |
