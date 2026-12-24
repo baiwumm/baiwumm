@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-19",
+  "notes": "One entry per agent host that sets session variables in the environment of the commands it runs. `detect` reads only whether a name is set, never its value. List a name only when the host's documentation, its source, or an observed session shows it sets the name for its own commands, and never a name another host sets as well: CLAUDE_PROJECT_DIR and CLAUDE_CODE_SESSION_ID are Claude Code compatibility names that other hosts set too, and AGENT and AI_AGENT carry the host in their value. Each entry names a registry id and cites checkable sources.",
+  "agents": [
+    {
+      "id": "zcode",
+      "env": ["ZCODE_SESSION_ID", "ZCODE_PROJECT_DIR"],
+      "sources": [
+        "observed 2026-12-19 in a ZCode desktop session on Windows: a command run by the agent had ZCODE_SESSION_ID and ZCODE_PROJECT_DIR set"
+      ],
+      "note": "The same session also set Claude Code's CLAUDE_PROJECT_DIR and CLAUDE_CODE_SESSION_ID, with the values of ZCODE_PROJECT_DIR and ZCODE_SESSION_ID, and left CLAUDECODE unset; so those two names never identify Claude Code on their own."
+    },
+    {
+      "id": "claude-code",
+      "env": ["CLAUDECODE", "CLAUDE_CODE_CHILD_SESSION"],
+      "sources": [
+        "https://code.claude.com/docs/en/env-vars — CLAUDECODE is set to 1 in the subprocesses Claude Code spawns (Bash and PowerShell tools, tmux sessions, hook commands, status line commands, MCP servers); CLAUDE_CODE_CHILD_SESSION is set to 1 for the Bash, PowerShell and Monitor tools, hook commands and status line commands"
+      ]
+    },
+    {
+      "id": "codex",
+      "env": ["CODEX_TOOL_CALL_ID", "CODEX_SESSION_ID", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED"],
+      "sources": [
+        "https://github.com/openai/codex/blob/main/codex-rs/core/src/exec_env.rs — inject_session_env exposes CODEX_SESSION_ID and CODEX_VERSION to shell commands; set_tool_call_id_env_var sets CODEX_TOOL_CALL_ID; both are called for every tool command in codex-rs/core/src/unified_exec/process_manager.rs",
+        "https://github.com/openai/codex/blob/main/codex-rs/core/src/sandboxing/mod.rs — CODEX_SANDBOX_NETWORK_DISABLED=1 when the network sandbox applies, and CODEX_SANDBOX=seatbelt under the macOS sandbox"
+      ],
+      "note": "The two sandbox names appear only under the sandbox they name; the other two appear in every tool command."
+    },
+    {
+      "id": "gemini",
+      "env": ["GEMINI_CLI_IN_SHELL"],
+      "sources": [
+        "https://github.com/google-gemini/gemini-cli/blob/main/packages/core/src/utils/shell-utils.ts — GEMINI_CLI_IN_SHELL_ENV_VAR = 'GEMINI_CLI_IN_SHELL' with the value '1'",
+        "https://github.com/google-gemini/gemini-cli/blob/main/packages/core/src/services/shellExecutionService.ts — injects GEMINI_CLI_IN_SHELL=1 into the child process environment"
+      ]
+    },
+    {
+      "id": "copilot-app",
+      "env": ["COPILOT_CLI", "COPILOT_AGENT_SESSION_ID"],
+      "sources": [
+        "https://github.com/github/copilot-cli/blob/main/changelog.md — shell commands and MCP servers receive COPILOT_AGENT_SESSION_ID as an environment variable; git hooks can detect Copilot CLI subprocesses via the COPILOT_CLI=1 environment variable"
+      ],
+      "note": "Copilot CLI writes the Copilot bot identity; the older GitHub Copilot entry is the IDE identity. The repository ships no source, so the changelog is the evidence."
+    },
+    {
+      "id": "opencode",
+      "env": ["OPENCODE", "OPENCODE_SESSION_ID"],
+      "sources": [
+        "https://github.com/anomalyco/opencode/blob/dev/packages/core/src/tool/plugin/shell.ts — every shell-tool command runs with AGENT=1, OPENCODE=1, AI_AGENT=opencode and OPENCODE_SESSION_ID"
+      ],
+      "note": "AGENT and AI_AGENT are shared names, so OPENCODE is the one that names this host."
+    },
+    {
+      "id": "qwen-coder",
+      "env": ["QWEN_CODE", "QWEN_CODE_SESSION_ID"],
+      "sources": [
+        "https://github.com/QwenLM/qwen-code/blob/main/packages/core/src/services/shellExecutionService.ts — QWEN_CODE=1 is passed to every command the shell tool runs as a string",
+        "https://github.com/QwenLM/qwen-code/blob/main/packages/core/src/services/shellContextEnv.ts — QWEN_CODE_SESSION_ID and QWEN_CODE_PROJECT_DIR are added when they are known"
+      ],
+      "note": "Qwen Code's vendor default writes the Qwen-Coder identity; its hooks also receive CLAUDE_PROJECT_DIR and GEMINI_PROJECT_DIR, which is why those names identify nobody."
+    },
+    {
+      "id": "crush",
+      "env": ["CRUSH"],
+      "sources": [
+        "https://github.com/charmbracelet/crush/blob/main/internal/shell/shell.go — CrushEnvMarkers adds CRUSH=1, AGENT=crush and AI_AGENT=crush to every bash-tool command"
+      ],
+      "note": "CRUSH_SESSION_ID and CRUSH_PROJECT_DIR go to hooks only (internal/hooks/input.go), not to commands."
+    },
+    {
+      "id": "goose",
+      "env": ["GOOSE_TERMINAL"],
+      "sources": [
+        "https://github.com/aaif-goose/goose/blob/main/crates/goose/src/agents/platform_extensions/developer/shell.rs — AGENT=goose and GOOSE_TERMINAL=1 are set for every command; AGENT_SESSION_ID only when a session id is known"
+      ]
+    },
+    {
+      "id": "hermes",
+      "env": ["HERMES_AGENT", "HERMES_TURN_LINEAGE"],
+      "sources": [
+        "https://github.com/NousResearch/hermes-agent/blob/main/terminal_backends/environment_session_env.py — every command is preceded by an export of AI_AGENT (default hermes-agent) and HERMES_AGENT (default true)",
+        "https://github.com/NousResearch/hermes-agent/blob/main/agent/turn_lineage.py — the terminal tool sets HERMES_TURN_LINEAGE=1 on every command it runs, applied in terminal_backends/local.py"
+      ]
+    },
+    {
+      "id": "openclaw",
+      "env": ["OPENCLAW_SHELL"],
+      "sources": [
+        "https://github.com/openclaw/openclaw/blob/main/src/agents/bash-tools.exec-runtime.ts — every exec-tool command runs with OPENCLAW_SHELL=exec"
+      ],
+      "note": "OPENCLAW_SUBAGENT_EXEC=1 is added for subagent runs only."
+    },
+    {
+      "id": "pi",
+      "env": ["PI_SESSION_ID", "PI_SESSION_FILE"],
+      "sources": [
+        "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/bash.ts — the bash tool sets PI_SESSION_ID, PI_SESSION_FILE, PI_PROVIDER, PI_MODEL and PI_REASONING_LEVEL for each command it runs"
+      ],
+      "note": "The oh-my-pi fork's bash tool (packages/coding-agent/src/tools/bash.ts in can1357/oh-my-pi) does not mention any of them."
+    },
+    {
+      "id": "cline",
+      "env": ["CLINE_ACTIVE"],
+      "sources": [
+        "https://github.com/cline/cline/blob/main/apps/vscode/src/hosts/vscode/terminal/VscodeTerminalRegistry.ts — CLINE_ACTIVE=true is put in the environment of every terminal the VS Code extension creates"
+      ],
+      "note": "Only that path: commands the CLI or the SDK runs as subprocesses carry no marker. The variable shows where the command runs, not who typed it: a person typing in a terminal the extension created looks the same as the agent."
+    },
+    {
+      "id": "roo-code",
+      "env": ["ROO_ACTIVE"],
+      "sources": [
+        "https://github.com/RooCodeInc/Roo-Code/blob/main/src/integrations/terminal/Terminal.ts — ROO_ACTIVE=true is put in the environment of the VS Code terminals Roo Code creates"
+      ],
+      "note": "Only with the VS Code terminal provider; the execa provider runs commands with an unmarked environment (src/integrations/terminal/ExecaTerminalProcess.ts). The variable shows where the command runs, not who typed it: a person typing in a terminal the extension created looks the same as the agent."
+    }
+  ]
+}

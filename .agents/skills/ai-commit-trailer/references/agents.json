@@ -1,0 +1,943 @@
+{
+  "schemaVersion": 5,
+  "updated": "2026-12-23",
+  "notes": "linked=verified means the email was observed producing a linked contributor in a real repository's Contributors list or commit page; documented means an official doc, vendor source code, or community test record exists; inferred means the email is unproven. sources must be checkable: official docs, vendor source files, or concrete community examples. checkedAt is the date the entry was last reviewed, not proof of linkage. A note marks caveats such as community-convention identities that the tool itself does not write. A product can have more than one entry when it writes more than one GitHub identity; the trailer email selects the entry. Optional emails lists alternate addresses the vendor has used — all are treated as that agent during resolution. Optional assistedBy is the host string for the Assisted-by trailer when it differs from the product name. Optional link records whether the email is bound to a GitHub account: status is linked (with the account login), unlinked (observed resolving to no account), or unknown, and its checkedAt is the date of that observation. Several entries may share one email when real commits show each product writes it (an OEM agent on its parent's identity): the display name selects the entry. misattributed lists addresses that resolve to someone else's GitHub account; never normalize a trailer toward them.",
+  "agents": [
+    {
+      "id": "trae",
+      "name": "Trae",
+      "email": "trae-agent@users.noreply.github.com",
+      "aliases": ["trae", "traecode", "trae code", "trae agent"],
+      "patterns": ["^trae( ?(code|agent))?( v?\\d[\\w.-]*)?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "trae-agent", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/trae-agent — the GitHub account this noreply address belongs to",
+        "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address — noreply form is bound to the account login",
+        "https://github.com/baiwumm/better-admin/commit/c1785fd — observed 2026-12-02: co-author links to the trae-agent account (GitHub GraphQL authors.user; also Qedium/lean-init-ide@a7170e4, Happyileaf/tool-craft@4dbffb4)"
+      ],
+      "assistedBy": "Trae Agent",
+      "note": "The users.noreply.github.com form is bound to the trae-agent account by GitHub's documented mechanism.",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "codebuff",
+      "name": "Codebuff",
+      "email": "noreply@codebuff.com",
+      "aliases": ["codebuff", "buffy", "codebuff team"],
+      "patterns": ["^(codebuff|buffy)( v?\\d[\\w.-]*)?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "codebuff-team", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/CodebuffAI/freebuff/blob/main/common/src/tools/params/tool/run-terminal-command.ts — vendor commit template: Co-Authored-By: Codebuff <noreply@codebuff.com>",
+        "https://github.com/hongkong-ai-labs/hongkong-pitcl-skill/commit/59fe9c3 — observed 2026-12-02: co-author links to the codebuff-team account (GitHub GraphQL authors.user; also MBanucu/phone-link-proxy@88c90e2, kontagafamakan98-rgb/Kj-update-fevrier@299ec01)"
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "freebuff",
+      "name": "Freebuff",
+      "email": "noreply@freebuff.com",
+      "aliases": ["freebuff", "free buff", "freebuff desktop"],
+      "patterns": ["^free ?buff( (desktop|agent|cli))?( v?\\d[\\w.-]*)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20FreeBuff%22 — 731 public commits carry Co-authored-by: Freebuff <noreply@freebuff.com>",
+        "https://github.com/jimmy-code-create/mewzak/commit/01bec4df19a83b7b219d26419c1e578fefa3c38b — observed trailer: Co-authored-by: Freebuff <noreply@freebuff.com>",
+        "https://github.com/chaoss/disclosure/blob/main/detection/trailer/trailer_test.go — community attribution tooling recognizes noreply@freebuff.com",
+        "https://github.com/baiwumm/token-usage/commit/0fc7b30 — observed 2026-12-19: noreply@freebuff.com is not linked to any account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "Distinct from the Codebuff <noreply@codebuff.com> entry; the trailer email selects. The Codebuff desktop app (npm scope @codebuff, code-signed by Codebuff's founder) ships this identity, but it is absent from the public vendor repo — observed in commits, vendor source unconfirmed. Account linkage not observed as of 2026-12-19 (GraphQL authors.user null on the cited commit).",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "pi",
+      "name": "pi",
+      "email": "noreply@pi.dev",
+      "aliases": ["pi", "pi coding agent"],
+      "patterns": ["^pi( \\([^)]*\\))?( coding agent)?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "pi-mono", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/bruno-garcia/pi-co-authored-by — Pi extension appending Co-Authored-By trailers with noreply@pi.dev",
+        "https://github.com/badlogic/pi — the Pi coding agent",
+        "https://github.com/merrickluo/summer-web-clipper/commit/c88d9cc — observed 2026-12-02: co-author links to the pi-mono account (GitHub GraphQL authors.user; also saman-mb/shipmates@ef75a07)"
+      ],
+      "note": "Identity popularized by a community extension for Pi; observed linking to the pi-mono account in public commits (2026-12-02).",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "claude-code",
+      "name": "Claude",
+      "email": "noreply@anthropic.com",
+      "aliases": ["claude", "claude code", "claude code cli", "claude code desktop"],
+      "patterns": ["^claude( code)?( (cli|desktop|sonnet|opus|haiku|v?\\d[\\w.-]*)){0,3}$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "claude", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://code.claude.com/docs/en/settings-reference — attribution.commit default writes Co-Authored-By: <model name> <noreply@anthropic.com>; plain Claude when the version is uncertain, Claude Code for unmatched models",
+        "https://code.claude.com/docs/en/how-claude-code-works",
+        "https://github.com/ADatkashov/zangar/commit/d4710b1 — observed 2026-12-02: co-author links to the claude account (GitHub GraphQL authors.user; also SABAiiz/SABAii@b68773b)"
+      ],
+      "note": "The vendor default writes the active model name (e.g. Claude Sonnet 5), plain Claude, or Claude Code — never a mix. Normalization folds all of them to the product name Claude; the model belongs in Assisted-by.",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "email": "noreply@openai.com",
+      "aliases": ["codex", "codex cli", "codex app", "openai codex"],
+      "patterns": ["^codex( (cli|app|ide))?( v?\\d[\\w.-]*)?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "codex", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://developers.openai.com/codex/config-reference — commit_attribution default: Codex <noreply@openai.com>",
+        "https://learn.chatgpt.com/docs/cli/reference",
+        "https://github.com/lastobelus/dopamine/commit/3a25fe3 — observed 2026-12-02: co-author links to the codex account (GitHub GraphQL authors.user; also nikhilsoman/synlynk@003cda6, Onolys/onolys-eval@dbd5fe4)"
+      ],
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot",
+      "email": "copilot@github.com",
+      "aliases": ["copilot", "github copilot", "copilot ide", "vs code copilot"],
+      "patterns": ["^(github )?copilot( agent)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/ThomasMichon/copilot-extensions/commit/db001c6e9dc1e63d7c8203047a8b1056720ca6b0 — observed trailer: Co-authored-by: GitHub Copilot <copilot@github.com>",
+        "https://copilot-academy.github.io/workshops/immersive-experience/governance_hooks"
+      ],
+      "note": "Older/IDE trailer identity. Copilot CLI and Copilot App write the bot form in the separate copilot-app entry; matching prefers the entry whose email equals the trailer's email. The autonomous coding agent commits as a bot author (committer copilot-swe-agent[bot]), not as a trailer. Account linkage not observed as of 2026-12-02: GraphQL authors.user is null on sampled public commits and on the cited commit.",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "copilot-app",
+      "name": "Copilot",
+      "email": "223556219+Copilot@users.noreply.github.com",
+      "aliases": ["copilot app", "copilot cli", "github copilot cli", "github copilot app"],
+      "patterns": ["^(github )?copilot( (app|cli))?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "Copilot", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference — includeCoAuthoredBy defaults to true",
+        "https://github.com/github/copilot-cli/issues/5133 — observed Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+        "https://api.github.com/repos/github/copilot-cli/commits?path=README.md — Copilot App trailers use the same bot account",
+        "https://github.com/maheshnallada/ConversenseAI/commit/35ef553 — observed 2026-12-02: co-author links to the Copilot bot account (GitHub GraphQL authors.user; also cedricvidal/cv@aa908d1, raulkivi/sheet-music-mcp@e88b641)"
+      ],
+      "note": "Copilot CLI and Copilot App write this ID+login bot form; the older GitHub Copilot <copilot@github.com> identity remains in the copilot entry. Observed linking to the Copilot bot account (2026-12-02).",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "email": "cursoragent@cursor.com",
+      "aliases": ["cursor", "cursor agent", "cursor cli"],
+      "patterns": ["^cursor( (agent|cli))?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "cursoragent", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://forum.cursor.com/t/local-executor-ignores-cli-config-attribution-opt-out-forcing-co-authored-by-trailer/167722/6",
+        "https://github.com/truefoundry/trueforge/commit/e5ae93c — observed 2026-12-02: co-author links to the cursoragent account (GitHub GraphQL authors.user)"
+      ],
+      "note": "Observed linking to the cursoragent account (2026-12-02).",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "aider",
+      "name": "Aider",
+      "email": "aider@aider.chat",
+      "aliases": ["aider"],
+      "patterns": ["^aider( \\([^)]*\\))?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "aider-chat-bot", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/Aider-AI/aider/blob/main/aider/repo.py — commit_message_trailer hardcodes Co-authored-by: aider (<model>) <aider@aider.chat>",
+        "https://aider.chat/docs/git.html — --attribute-co-authored-by",
+        "https://github.com/harryhoang156156/logic-transpiler-engine/commit/697eb0c — observed 2026-12-02: co-author links to the aider-chat-bot account (GitHub GraphQL authors.user)"
+      ],
+      "note": "Aider writes the model in parentheses inside the name; normalization strips the parenthetical and reports it in the fix notes — it does not write Assisted-by automatically.",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "email": "noreply@opencode.ai",
+      "aliases": ["opencode", "opencode cli"],
+      "patterns": ["^opencode( cli)?$"],
+      "linked": "inferred",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://github.com/zauberzeug/nicegui/blob/main/CONTRIBUTING.md — community convention example",
+        "https://github.com/cybersemics/em/blob/main/.hooks/commit-msg.mjs — community hook example",
+        "https://github.com/baiwumm/token-usage/commit/481bbe8 — observed 2026-12-19: noreply@opencode.ai is not linked to any account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "Community convention: OpenCode itself adds no co-author trailer (absent from sst/opencode source). The email is unproven for account linkage; not observed linking as of 2026-12-19 (GraphQL authors.user null on the cited commit).",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "zcode",
+      "name": "ZCode",
+      "email": "noreply@zcode.ai",
+      "aliases": ["zcode"],
+      "patterns": ["^zcode( (cli|agent))?$"],
+      "linked": "inferred",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://github.com/GeniusesGroup/memar/blob/main/CONTRIBUTORS.md — documents ZCode (Zhipu's coding agent) as Co-authored-by: ZCode <noreply@zcode.ai>",
+        "https://github.com/storytold/craft-common-actions/blob/main/actions/refresh-contributors/refresh_contributors.py — maps noreply@zcode.ai to Zhipu",
+        "https://github.com/baiwumm/token-usage/commit/dcd3cf9 — observed 2026-12-19: noreply@zcode.ai is not linked to any account (GitHub GraphQL authors.user null); same for noreply@zcode.dev on 5489f1f and for noreply@z.ai on shd101wyy/Yo@5e1677e"
+      ],
+      "note": "Community-documented identity; account linkage unproven. Not observed linking as of 2026-12-19 (GraphQL authors.user null on the cited commit). Verify against a real Contributors list before upgrading.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "qoder",
+      "name": "Qoder",
+      "email": "noreply@qoder.com",
+      "emails": ["noreply@qoder.cn"],
+      "aliases": ["qoder", "qodercn", "qoder cn"],
+      "patterns": ["^qoder( ?cn)?( v?\\d[\\w.-]*)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://github.com/ai-coding-workshop/commit-msg/blob/master/src/ai-tools/qoder-cli.ts — community hook defines userEmail: noreply@qoder.com",
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20Qoder%22 — 6,846 public commits match; Qoder <noreply@qoder.com> is the dominant line (178 of the trailer lines in the 100 best matches)",
+        "https://github.com/baiwumm/token-usage/commit/52e5808 — observed 2026-12-19: noreply@qoder.com is not linked to any account (GitHub GraphQL authors.user null); same for noreply@qoder.cn on Levango7/OpsMesh@6ec0e52"
+      ],
+      "note": "Community convention widely observed in public commits; whether Qoder writes it by default is unconfirmed. The CN build writes noreply@qoder.cn, listed as an alternate; both addresses resolve to no account as of 2026-12-19.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi",
+      "email": "noreply@moonshot.cn",
+      "emails": ["noreply@moonshot.ai"],
+      "aliases": ["kimi", "kimi code", "kimi-code", "kimi k3", "kimi-k3", "moonshot"],
+      "patterns": ["^(kimi|moonshot)([- ]?(k\\d[\\w.-]*|v\\d[\\w.-]*|for coding))?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://github.com/SilverRainZ/dotfiles/blob/master/agents/skills/model-co-authors/SKILL.md — community convention example",
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20Kimi%20Code%22 — 8,576 public commits match; Kimi Code <noreply@moonshot.cn> is the dominant line (170 of the trailer lines in the 100 best matches)",
+        "https://api.github.com/search/commits?q=%22noreply%40moonshot.ai%22 — 13,325 public commits carry the alternate address",
+        "https://github.com/chlxydl/intern_debug_repo_c/commit/1de497cc4c6620c41c9689bb8305fce753fc4c9c — observed 2026-12-19: Kimi Code <noreply@moonshot.cn> is not linked to any account (GitHub GraphQL authors.user null)",
+        "https://github.com/agent-of-empires/plugin-github/commit/036ac3939ecc9c6e7770a47dab1a6d261b23aaeb — observed 2026-12-19: noreply@moonshot.ai is not linked to any account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "Community convention widely observed in public commits; whether Kimi Code writes a trailer by default is unconfirmed. noreply@moonshot.ai is the more frequent alternate address; both resolve to no account as of 2026-12-19.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "workbuddy",
+      "name": "WorkBuddy",
+      "email": "noreply@workbuddy.cn",
+      "emails": ["noreply@workbuddy.ai"],
+      "aliases": ["workbuddy", "work buddy", "workbuddy ai"],
+      "patterns": ["^work ?buddy( v?\\d[\\w.-]*)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://github.com/smallyear/tripweaver/blob/main/.codebuddy-plugin/plugin.json — WorkBuddy plugin author identity: WorkBuddy <noreply@workbuddy.cn>",
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20WorkBuddy%22 — 14,403 public commits match; WorkBuddy <noreply@workbuddy.cn> is the dominant line, WorkBuddy <noreply@workbuddy.ai> the international build's",
+        "https://github.com/baiwumm/token-usage/commit/849903e — observed 2026-12-19: noreply@workbuddy.cn is not linked to any account (GitHub GraphQL authors.user null); same for noreply@workbuddy.ai on Zhong1856572/dsh-plugins@5cb76d0"
+      ],
+      "note": "Community convention widely observed in public commits; whether WorkBuddy writes it by default is unconfirmed. The international build (WorkBuddy AI) writes noreply@workbuddy.ai, listed as an alternate; both addresses resolve to no account as of 2026-12-19.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "email": "noreply@google.com",
+      "aliases": ["gemini", "gemini cli", "google gemini"],
+      "patterns": ["^(google )?gemini( cli)?( v?\\d[\\w.-]*)?$"],
+      "linked": "inferred",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://github.com/cisagov/ScubaGear/blob/main/AGENTS.md — agent identity table: Co-authored-by: Gemini <noreply@google.com>",
+        "https://github.com/storytold/craft-common-actions/blob/main/actions/refresh-contributors/refresh_contributors.py — maps noreply@google.com to Gemini",
+        "https://github.com/Concord-Voice/Self-Hosted/commit/ccd547bbbdcd7a1ebaacf161349b646cad90553c — observed 2026-12-19: noreply@google.com is not linked to any account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "Community convention: Gemini CLI itself adds no co-author trailer; account linkage unproven. Not observed linking as of 2026-12-19 (GraphQL authors.user null on the cited commit).",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf",
+      "email": "windsurf@codeium.ai",
+      "aliases": ["windsurf", "windsurf agent", "windsurf cli", "codeium"],
+      "patterns": ["^windsurf( (agent|cli))?( v?\\d[\\w.-]*)?$"],
+      "linked": "inferred",
+      "link": { "status": "unknown", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/headout/terraform-change-pr-commenter/blob/main/AGENTS.md — mandates Co-authored-by: Windsurf <windsurf@codeium.ai>"
+      ],
+      "note": "Community convention, not an observed vendor default; account linkage unproven. Commit search finds few commits with the address and none sampled carried it as an author/co-author email (2026-12-02).",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "amazon-q",
+      "name": "Amazon Q Developer",
+      "email": "no-reply@amazon.com",
+      "aliases": ["amazon q", "amazon q developer", "q developer"],
+      "patterns": ["^(amazon )?q( developer)?( v?\\d[\\w.-]*)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://github.com/nuvcai/MiniFi/blob/main/AMAZON_Q_ATTRIBUTION.md — attribution guide: Co-authored-by: Amazon Q Developer <no-reply@amazon.com>",
+        "https://api.github.com/search/commits?q=%22no-reply%40amazon.com%22 — 32 public commits carry the address; Amazon Q Developer <no-reply@amazon.com> is the dominant line",
+        "https://github.com/aws/amazon-q-developer-cli — the Q Developer CLI source contains no such address; the guide below is a community convention",
+        "https://github.com/nuvcai/MiniFi/commit/f6192decbec86da1ded5ae5a4a180ea953541795 — observed 2026-12-19: no-reply@amazon.com is not linked to any account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "Community guide (a documented convention), not an observed vendor default: the Q Developer CLI source carries no such address. The address is no-reply (hyphenated), not noreply, and it is not linked: GraphQL authors.user is null on the cited commit.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "devin",
+      "name": "Devin",
+      "email": "158243242+devin-ai-integration[bot]@users.noreply.github.com",
+      "emails": ["noreply@cognition.ai"],
+      "aliases": ["devin", "devin ai", "devin-ai-integration[bot]"],
+      "patterns": ["^devin( ai)?( v?\\d[\\w.-]*)?$", "^devin-ai-integration\\[bot\\]$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "devin-ai-integration[bot]", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://api.github.com/users/devin-ai-integration%5Bbot%5D — GitHub API: bot account id 158243242, type Bot",
+        "https://github.com/cfug/dio/blob/main/AGENTS.md — observed trailer: Co-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>",
+        "https://docs.devin.ai/cli/reference/configuration/config-file — attribution defaults to true; the CLI writes the GitHub App bot email",
+        "https://github.com/mumei-lang/mumei-agent/commit/ad6125a — observed 2026-12-02: co-author links to the devin-ai-integration[bot] account (GitHub GraphQL authors.user; also adc45e3)"
+      ],
+      "note": "Devin commits as the bot account; Devin CLI's attribution option defaults to true and uses this bot email (an older build wrote noreply@cognition.ai). The ID+login noreply form is bound to it by GitHub's documented mechanism; observed linking in public commits (2026-12-02).",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "jules",
+      "name": "Jules",
+      "email": "161369871+google-labs-jules[bot]@users.noreply.github.com",
+      "aliases": ["jules", "google jules", "google-labs-jules[bot]"],
+      "patterns": ["^(google )?jules( v?\\d[\\w.-]*)?$", "^google-labs-jules\\[bot\\]$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "google-labs-jules[bot]", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://api.github.com/users/google-labs-jules%5Bbot%5D — GitHub API: bot account id 161369871, type Bot",
+        "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address — ID+login noreply form is bound to the account",
+        "https://github.com/Maatify/event-logging/commit/4070718 — observed 2026-12-02: co-author links to the google-labs-jules[bot] account (GitHub GraphQL authors.user; also arran4/arrans_overlay_workflow_builder@bdd07c1)"
+      ],
+      "note": "The account is google-labs-jules[bot]; jules[bot] does not exist. Observed linking to the bot account in public commits (2026-12-02).",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "openhands",
+      "name": "openhands",
+      "email": "openhands@all-hands.dev",
+      "aliases": ["openhands", "open hands", "all hands", "all-hands"],
+      "patterns": ["^open ?hands( v?\\d[\\w.-]*)?$", "^all[- ]hands( ai)?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "openhands-agent", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/OpenHands/software-agent-sdk/blob/main/clients/typescript/src/prompts/system-prompt.ts — vendor system prompt instructs Co-authored-by: openhands <openhands@all-hands.dev>",
+        "https://github.com/nexumia-de/domus/commit/09e59f3 — observed 2026-12-02: co-author links to the openhands-agent account (GitHub GraphQL authors.user; also raviwithu/cybersec-career-intelligence@8d091e9)"
+      ],
+      "note": "Observed linking to the openhands-agent account (2026-12-02).",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "continue",
+      "name": "Continue",
+      "email": "noreply@continue.dev",
+      "aliases": ["continue", "continue cli", "continue dev"],
+      "patterns": ["^continue( (cli|dev))?( v?\\d[\\w.-]*)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://github.com/continuedev/continue/blob/main/extensions/cli/src/systemMessage.ts — vendor commit template: Co-Authored-By: Continue <noreply@continue.dev>",
+        "https://api.github.com/search/commits?q=%22noreply%40continue.dev%22 — 10,071 public commits carry the address; Continue <noreply@continue.dev> is the dominant line",
+        "https://github.com/JakubNer/WindowsPowerShell/commit/e5e1f7b895feb3d5421046edd760187241cff209 — observed 2026-12-19: noreply@continue.dev is not linked to any account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "Vendor commit template exists, but account linkage is not observed as of 2026-12-19: GraphQL authors.user is null on the cited commit.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "goose",
+      "name": "Goose",
+      "email": "noreply+goose@block.xyz",
+      "aliases": ["goose", "block goose"],
+      "patterns": ["^(block )?goose( v?\\d[\\w.-]*)?$"],
+      "linked": "inferred",
+      "link": { "status": "unknown", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/eko-im/multi-agent-os/blob/main/docs/co-author-standard.md — community standard: Co-Authored-By: Goose (Block/Goose) <noreply+goose@block.xyz>"
+      ],
+      "note": "Community convention: Goose itself adds no co-author trailer; account linkage unproven. Commit search finds no public commits carrying the address (2026-12-02). The parenthesized (Block/Goose) name form normalizes to the plain name.",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "amp",
+      "name": "Amp",
+      "email": "amp@ampcode.com",
+      "aliases": ["amp", "ampcode", "sourcegraph amp"],
+      "patterns": ["^(sourcegraph )?amp(code)?( v?\\d[\\w.-]*)?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "ampagent", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/finos/architecture-as-code/blob/main/calm-hub/CHANGELOG.md — real Amp commits carry Co-authored-by: Amp <amp@ampcode.com> alongside Amp-Thread-ID trailers",
+        "https://github.com/youversion/platform-sdk-kotlin/commit/db73d89 — observed 2026-12-02: co-author links to the ampagent account (GitHub GraphQL authors.user; also dheerajcp77-source/filament@3de5042)"
+      ],
+      "note": "Observed in vendor-generated commits and linking to the ampagent account (2026-12-02).",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "roo-code",
+      "name": "Roo Code",
+      "email": "noreply@roocode.com",
+      "aliases": ["roo", "roo code", "roocode", "roo-cline"],
+      "patterns": ["^roo[ -]?(code|cline)?( v?\\d[\\w.-]*)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://github.com/jsboige/roo-extensions/blob/main/.roo/rules/01-general.md — community rules: Co-Authored-By: Roo Code <noreply@roocode.com>",
+        "https://api.github.com/search/commits?q=%22noreply%40roocode.com%22 — 65 public commits carry the address; Roo Code <noreply@roocode.com> is the dominant line",
+        "https://github.com/RooCodeInc/Roo-Code/blob/main/src/utils/git.ts — Roo Code's own source contains no Co-authored-by writer; the line comes from community rules",
+        "https://github.com/mfzf99/StremioSubFaber/commit/454b338009ee7598d969f951d9c207e9d751593e — observed 2026-12-19: noreply@roocode.com is not linked to any account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "Community convention, not a vendor default (Roo Code's own source writes no trailer), though public commits carry the line. Account linkage unproven: GraphQL authors.user is null on the cited commit.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "qwen",
+      "name": "Qwen",
+      "email": "noreply@qwen.ai",
+      "aliases": ["qwen", "qwen code", "qwen cli", "tongyi qianwen"],
+      "patterns": ["^(tongyi )?qwen( (code|cli))?( v?\\d[\\w.-]*)?$", "^qwen\\d[\\w.-]*$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://github.com/storytold/craft-common-actions/blob/main/actions/refresh-contributors/refresh_contributors.py — maps noreply@qwen.ai to Qwen (Alibaba)",
+        "https://api.github.com/search/commits?q=%22noreply%40qwen.ai%22 — 4,046 public commits carry the address; Qwen Code <noreply@qwen.ai> is the most frequent product line, and model names (Qwen 4 Max, Qwen3.8-27B) serve as the display name",
+        "https://github.com/QwenLM/qwen-code/blob/main/packages/core/src/config/config.ts — Qwen Code's vendor default writes Qwen-Coder <qwen-coder@alibabacloud.com>, not this address; the qwen.ai line is a community convention",
+        "https://github.com/PavelLizunov/VPNRouter/commit/10ef4f70e56eb4106e950742c8fd144f2ac1b12e — observed 2026-12-19: noreply@qwen.ai is not linked to any account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "Community convention, not a vendor default: Qwen Code writes Qwen-Coder <qwen-coder@alibabacloud.com> by default (the qwen-coder entry). This address remains what older and community-tooling commits carry, and it is not linked: GraphQL authors.user is null on the cited commit.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "qwen-coder",
+      "name": "Qwen-Coder",
+      "email": "qwen-coder@alibabacloud.com",
+      "aliases": ["qwen coder", "qwen-coder", "qwencoder"],
+      "patterns": ["^qwen[- ]?coder( v?\\d[\\w.-]*)?$"],
+      "assistedBy": "Qwen Code",
+      "linked": "verified",
+      "link": { "status": "linked", "account": "qwencoder", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://github.com/QwenLM/qwen-code/blob/main/packages/core/src/config/config.ts — vendor default: the attribution is written as Qwen-Coder <qwen-coder@alibabacloud.com> whenever general.gitCoAuthor.commit is on (it is by default)",
+        "https://github.com/QwenLM/qwen-code/blob/main/packages/settings/src/config/settingsSchema.ts — gitCoAuthor.commit defaults to true: a Co-authored-by trailer is added to commits made through Qwen Code, alongside a per-file ai-attribution git note",
+        "https://api.github.com/search/commits?q=%22qwen-coder%40alibabacloud.com%22 — 139,277 public commits carry the address; Qwen-Coder <qwen-coder@alibabacloud.com> is the dominant line (91 of the 100 sampled), and model names (Qwen4-35B-A3B) serve as the display name",
+        "https://github.com/satanmaker/gowave-auto-nginx/commit/b3277852e7c9f46c7f97a03e9233ca4b49a94644 — observed 2026-12-19: qwen-coder@alibabacloud.com links to the qwencoder account (GitHub GraphQL authors.user)"
+      ],
+      "note": "Vendor default in Qwen Code: the shell tool appends the trailer to plain inline -m commits (bash, current directory), so most public commits carry it. Model names as the display name fold to Qwen-Coder; the model belongs in Assisted-by. The community address noreply@qwen.ai has its own entry.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "minimax",
+      "name": "MiniMax Code",
+      "email": "noreply@minimax.io",
+      "aliases": ["minimax", "minimax code", "minimax code cli", "minimax cli", "mcode"],
+      "patterns": ["^minimax( code)?( (cli|agent))?( v?\\d[\\w.-]*)?$", "^minimax[- ]?m\\d[\\w.-]*( [a-z][\\w.-]*)?$", "^mcode$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/RantAI-dev/peregrine/commit/2213b9864990681251f9dcacd91c8dcd57416946 — observed trailer: Co-Authored-By: MiniMax M3.1 Flash <noreply@minimax.io>",
+        "https://api.github.com/search/commits?q=%22noreply%40minimax.io%22 — 3,031 commits match the address",
+        "https://github.com/MiniMax-AI/minimax-code — the open-source MiniMax Code coding agent"
+      ],
+      "note": "Observed trailers use the active model name (e.g. MiniMax M3.1 Flash) rather than the product, so normalization folds it to the canonical name and the model belongs in Assisted-by. Account linkage not observed as of 2026-12-02: GraphQL authors.user is null on sampled public commits, including the cited one.",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "cline",
+      "name": "Cline",
+      "email": "noreply@cline.bot",
+      "aliases": ["cline", "cline cli", "cline code", "cline bot"],
+      "patterns": ["^cline( (cli|code|bot))?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://github.com/cline/cline — the Cline agent repository (CLI, IDE, SDK)",
+        "https://api.github.com/search/commits?q=%22noreply%40cline.bot%22 — 837 public commits carry the address; Cline <noreply@cline.bot> is the dominant line (69 of the 100 sampled), alongside Cline (AI coding agent) and model-name forms",
+        "https://github.com/JKim-99/prefer_place/commit/00221053732a54f224742c4e2afea6278320128b — observed 2026-12-19: noreply@cline.bot is not linked to any account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "Observed trailers include Cline (AI coding agent) and Cline (model); normalization drops the parenthetical. Account linkage not observed as of 2026-12-19 (GraphQL authors.user null on the cited commit).",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "factory-droid",
+      "name": "Factory Droid",
+      "email": "138933559+factory-droid[bot]@users.noreply.github.com",
+      "aliases": ["factory droid", "droid", "factory-droid[bot]", "factory droid cli"],
+      "patterns": ["^factory[- ]?droid( (cli|app))?( v?\\d[\\w.-]*)?$", "^droid( (cli|app))?( v?\\d[\\w.-]*)?$", "^factory-droid\\[bot\\]$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "factory-droid[bot]", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://docs.factory.ai/cli/configuration/settings — includeCoAuthoredByDroid defaults to true",
+        "https://api.github.com/repos/dpalfery/kyber-weave/commits/49cb1c66b38e49e4163cc9ba7937c2d3dd62862b — observed trailer; observed 2026-12-02 linking to the factory-droid[bot] account (GitHub GraphQL authors.user)"
+      ],
+      "note": "Vendor default in Droid. The ID+login noreply form is bound to the factory-droid[bot] account by GitHub's documented mechanism; observed linking in the cited commit (2026-12-02).",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "crush",
+      "name": "Crush",
+      "email": "crush@charm.land",
+      "aliases": ["crush", "charm crush", "crush cli"],
+      "patterns": ["^(charm )?crush( (cli|agent))?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "charmcrush", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/charmbracelet/crush — the Crush coding agent",
+        "https://api.github.com/search/commits?q=%22crush%40charm.land%22 — 17,434 commits match the address",
+        "https://github.com/Tholir/openrole/commit/e3240a2 — observed 2026-12-02: co-author links to the charmcrush account (GitHub GraphQL authors.user; also tta-lab/lenos@e3240a2)"
+      ],
+      "note": "Observed in public commits and linking to the charmcrush account (2026-12-02).",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "mistral-vibe",
+      "name": "Mistral Vibe",
+      "email": "vibe@mistral.ai",
+      "aliases": ["mistral vibe", "vibe", "mistral vibe cli", "vibe cli"],
+      "patterns": ["^(mistral )?vibe( (cli|agent))?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "mistral-vibe", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/mistralai/mistral-vibe/blob/v1.0.4/vibe/core/prompts/cli.md — system prompt instructs Co-Authored-By: Mistral Vibe <vibe@mistral.ai>",
+        "https://github.com/cataclysmbn/Cataclysm-BN/commit/a2c686337d61a21a7dfbf438f5286f317547146d — observed trailer; observed 2026-12-02 linking to the mistral-vibe account (GitHub GraphQL authors.user)"
+      ],
+      "note": "Vendor system prompt writes the trailer; include_commit_signature=false disables it. Observed linking to the mistral-vibe account (2026-12-02).",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "kiro",
+      "name": "Kiro",
+      "email": "noreply@kiro.dev",
+      "aliases": ["kiro", "kiro cli", "kiro ide", "kiro agent"],
+      "patterns": ["^kiro( (cli|ide|agent))?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://kiro.dev/docs/cli — Kiro CLI",
+        "https://github.com/RamSuryaCH/revenant/commit/a68b82ec476e6b45289db92d6cdb5fdef64d8ab8 — observed Co-Authored-By: Kiro <noreply@kiro.dev>"
+      ],
+      "note": "Model name sometimes appears in parentheses (Kiro (Claude Opus 5.5)); normalization keeps the plain product name. Account linkage not observed as of 2026-12-02: GraphQL authors.user is null on sampled public commits, including the cited one.",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "augment-code",
+      "name": "Augment Code",
+      "email": "noreply@augmentcode.com",
+      "aliases": ["augment", "augment code", "augmentcode", "augment code cli"],
+      "patterns": ["^augment( ?code)?( (cli|agent))?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://www.augmentcode.com/ — the Augment Code agent",
+        "https://github.com/gitkraken/vscode-gitlens/commit/9634d060638b054e51466c312d2292dfe390b62c — observed Co-authored-by: Augment Code <noreply@augmentcode.com>"
+      ],
+      "note": "Observed in public commits; account linkage not observed as of 2026-12-02: GraphQL authors.user is null on sampled public commits, including the cited one.",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "junie",
+      "name": "Junie",
+      "email": "noreply@jetbrains.com",
+      "aliases": ["junie", "jetbrains junie", "junie cli"],
+      "patterns": ["^(jetbrains )?junie( (cli|agent))?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://www.jetbrains.com/junie/ — JetBrains Junie",
+        "https://github.com/vauchi/scripts/commit/40f1dbad22db7190fd3220901d50a5643ea6b583 — observed Co-Authored-By: Junie <noreply@jetbrains.com>"
+      ],
+      "note": "Observed in public commits, at lower volume than other agents; account linkage not observed as of 2026-12-02: GraphQL authors.user is null on sampled public commits, including the cited one.",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "codebuddy",
+      "name": "CodeBuddy",
+      "email": "noreply@codebuddy.ai",
+      "aliases": ["codebuddy", "code buddy", "tencent codebuddy"],
+      "patterns": ["^(tencent )?code ?buddy( (cli|agent))?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://www.codebuddy.ai/ — Tencent CodeBuddy",
+        "https://github.com/windqyoung/ide-helper/commit/efcd15da450dd583fe1763971b704e5335dd071d — observed Co-authored-by: CodeBuddy <noreply@codebuddy.ai>"
+      ],
+      "note": "Distinct from WorkBuddy; observed in public commits; account linkage not observed as of 2026-12-02: GraphQL authors.user is null on sampled public commits, including the cited one.",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "kilo-code",
+      "name": "Kilo Code",
+      "email": "noreply@kilocode.ai",
+      "aliases": ["kilo", "kilo code", "kilocode", "kilo code cli"],
+      "patterns": ["^kilo( ?code)?( (cli|agent))?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-02" },
+      "sources": [
+        "https://github.com/Kilo-Org/kilocode — the Kilo Code agent",
+        "https://github.com/Rf3741/hegemony-1945/commit/a6cb649b4a224f758c8982b5d28383b19808bd50 — observed Co-Authored-By: Kilo Code <noreply@kilocode.ai>"
+      ],
+      "note": "Observed in public commits; some community reports say Kilo Code does not sign by default, so the trailer may come from agent instructions rather than the CLI. Account linkage not observed as of 2026-12-02: GraphQL authors.user is null on sampled public commits, including the cited one.",
+      "checkedAt": "2026-12-02"
+    },
+    {
+      "id": "stepfun",
+      "name": "StepFun",
+      "email": "noreply@stepfun.com",
+      "aliases": ["stepfun", "stepcode", "stepfun stepcode", "step code"],
+      "patterns": ["^step ?fun( (code|agent|cli|desktop))?( v?\\d[\\w.-]*)?$", "^step[- ]?\\d[\\w. -]*$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22noreply%40stepfun.com%22 — 116 public commits carry the address; the model-name form Step 5 Preview (83) dominates the plain StepFun (17)",
+        "https://github.com/sacrtap/customer_platform_vk/commit/a6f338626a97336fb00afd8cce5f42fe436ed9e5 — observed trailer: Co-authored-by: StepFun <noreply@stepfun.com>; observed 2026-12-19: noreply@stepfun.com is not linked to any account (GitHub GraphQL authors.user null)",
+        "https://github.com/haiggoh/resume-interrupted/commit/80f244ee9577394612bf365eaf61cabf5b13a13b — observed trailer: Co-authored-by: Step 5 Preview <noreply@stepfun.com>",
+        "https://github.com/franckrasolo/dotfiles.nix/blob/main/.config/git/trailers/assistants.txt — community trailers list maps StepFun to noreply@stepfun.com"
+      ],
+      "note": "StepFun's coding-agent identity; the StepCode desktop app is code-signed by Shanghai StepFun Intelligent Technology. Observed trailers use the active model name (e.g. Step 5 Preview) more often than the product name, so normalization folds them to StepFun and the model belongs in Assisted-by. Whether the StepCode app writes the trailer by default is unconfirmed. noreply@stepfun.com is not linked to any account (GitHub GraphQL authors.user null) as of 2026-12-19.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "warp",
+      "name": "Warp",
+      "email": "agent@warp.dev",
+      "aliases": ["warp", "warp agent"],
+      "patterns": ["^warp( agent)?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "warp-agent", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20Warp%22 — 53,978 public commits match; Warp <agent@warp.dev> is the dominant line (775 of the trailer lines in the 100 best matches)",
+        "https://github.com/warpdotdev/docs/commit/808e326b042c24e1b7db98a86716224a90fad66c — observed 2026-12-19: co-author links to the warp-agent account (GitHub GraphQL authors.user; also warpdotdev/warp-factory-examples@d7bb88c)",
+        "https://api.github.com/users/warp-agent — GitHub API: account named Warp Agent, company Warp"
+      ],
+      "note": "The trailer name is Warp. The generic `auto <noreply@warp.dev>` sighting that once kept Warp out of the registry belongs to older commits. Other Warp agents write their own addresses (Oz <oz-agent@warp.dev>) and are not covered.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "craft-agents",
+      "name": "Craft Agent",
+      "email": "agents-noreply@craft.do",
+      "aliases": ["craft agent", "craft agents", "craft"],
+      "patterns": ["^craft( agents?)?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "craft-agents-bot", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20Craft%20Agent%22 — 10,783 public commits match; Craft Agent <agents-noreply@craft.do> is the only vendor line among them",
+        "https://github.com/OliverCai0/project-manager/commit/5755e6ea717b12ea2947591c099fd43bc69114bf — observed 2026-12-19: co-author links to the craft-agents-bot account (GitHub GraphQL authors.user; also orvice/butter@67a06f9)",
+        "https://api.github.com/users/craft-agents-bot — GitHub API: account named Craft Agents Bot"
+      ],
+      "note": "The product is called Craft Agents; the trailer uses the singular Craft Agent.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "email": "antigravity@google.com",
+      "emails": ["noreply@google.com"],
+      "aliases": ["antigravity", "google antigravity", "antigravity agent"],
+      "patterns": ["^antigravity( .+)?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "antigravity-google-bot", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20Antigravity%22 — 99,922 public commits match; Antigravity <noreply@google.com> is the most common line and Antigravity <antigravity@google.com> the linked one",
+        "https://github.com/tmt-ninja/tmt/commit/93b2a881a1dd3ea98d5688f1ea219cc092ca3d24 — observed 2026-12-19: antigravity@google.com links to the antigravity-google-bot account (GitHub GraphQL authors.user)",
+        "https://github.com/Concord-Voice/Self-Hosted/commit/ccd547bbbdcd7a1ebaacf161349b646cad90553c — observed 2026-12-19: noreply@google.com resolves to no account (GitHub GraphQL authors.user null)",
+        "https://api.github.com/users/antigravity-google-bot — GitHub API: the account behind the linked address, created 2026-11-19"
+      ],
+      "note": "The linked address is the newer one (its account dates from 2026-11-19); the more common noreply@google.com line is the Gemini community address and unlinked, so normalization rewrites it to the linked address. That address is shared with the gemini entry and the display name selects. The model appears as a name suffix (Antigravity gemini-4-neon) and belongs in Assisted-by.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "grok-build",
+      "name": "Grok Build",
+      "email": "cursoragent@cursor.com",
+      "aliases": ["grok", "grok build"],
+      "patterns": ["^grok( build)?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "cursoragent", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20Grok%20Build%22 — 168,841 public commits match; Grok Build <cursoragent@cursor.com> is the dominant line (897 of the trailer lines in the 100 best matches)",
+        "https://github.com/rojandhimal/onetickets/commit/cc4f6d86f494250b65b099430f5d3d5039212459 — observed 2026-12-19: co-author links to the cursoragent account (GitHub GraphQL authors.user; also NicholasOdunsi/meld@b83af854)"
+      ],
+      "note": "Grok Build writes the Cursor agent address, so GitHub shows the co-author as Cursor Agent. The entry keeps the host apart from cursor for Assisted-by; both own the address, so a display name matching neither is reported as ambiguous. Model-name lines on xAI's own address (Grok 4.7 <noreply@x.ai>) come from other writers and are deliberately not matched.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "zed",
+      "name": "Zed",
+      "email": "253101093+zed-agent@users.noreply.github.com",
+      "emails": ["zed@zed.dev"],
+      "aliases": ["zed", "zed agent", "zed ai agent", "zed ai"],
+      "patterns": ["^zed( ai)?( agent)?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "zed-agent", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22253101093%2Bzed-agent%40users.noreply.github.com%22 — 166 public commits carry the bot address; Zed AI Agent <253101093+zed-agent@users.noreply.github.com> is the dominant line",
+        "https://github.com/sav-oss-org/ptusa_main/commit/727923ea619174f35089364bb1a4a850ea561fdc — observed 2026-12-19: co-author links to the zed-agent account (GitHub GraphQL authors.user; also 1667c49)",
+        "https://github.com/hatim-s/brain-bloom/commit/3681def3898e74f83cc081d6567089b60ea5e044 — observed 2026-12-19: the older Zed <zed@zed.dev> line resolves to no account (GitHub GraphQL authors.user null)",
+        "https://api.github.com/users/zed-agent — GitHub API: account zed-agent, created 2026-01-05"
+      ],
+      "note": "Replaces the earlier note that Zed writes no trailer. The bot form is current and linked; zed@zed.dev is the older, unlinked identity and is listed as an alternate so normalization upgrades it. External agents run over ACP (Claude Code, Codex, Gemini CLI) and bring their own identities.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "openclaw",
+      "name": "OpenClaw",
+      "email": "bot@openclaw.ai",
+      "emails": ["noreply@openclaw.ai"],
+      "aliases": ["openclaw", "open claw", "openclaw bot"],
+      "patterns": ["^open ?claw( bot)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22bot%40openclaw.ai%22 — 2,636 public commits carry the address; OpenClaw <bot@openclaw.ai> is the dominant line",
+        "https://github.com/maxtechera/orchestrator/commit/d24e866bb26cdcb3e3547b1e766d00a83ab1b4c6 — observed 2026-12-19: the address resolves to no account (GitHub GraphQL authors.user null)",
+        "https://github.com/openclaw/releases/commit/b19ae1181cb4b85bf6da98908123b7c214aaa879 — vendor repository commit carrying an openclaw.ai address (release-bot@openclaw.ai)"
+      ],
+      "note": "Self-hosted, so many deployments write their own identity (openclaw-<user>@users.noreply.github.com, bot@openclaw.local, the legacy clawdbot <clawdbot@users.noreply.github.com>); only the vendor-domain addresses are covered. Whether the product writes the trailer by default is unconfirmed, and the address is not linked to any account.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "deepseek-harness",
+      "name": "DeepSeek Harness",
+      "email": "noreply@deepseek.com",
+      "emails": ["agent@deepseek.ai", "service@deepseek.com"],
+      "aliases": ["deepseek harness", "dsh"],
+      "patterns": ["^deepseek harness$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20DeepSeek%20Harness%22 — 14,708 public commits match; three addresses circulate (noreply@deepseek.com, agent@deepseek.ai, service@deepseek.com) and the model sometimes appears in the name",
+        "https://github.com/windy10v10ai/game/commit/ab9e8ae8f7a7a1693b4c5f01d3dc700870ee6605 — observed 2026-12-19: noreply@deepseek.com resolves to no account (GitHub GraphQL authors.user null)",
+        "https://github.com/bluechetti/solidcraft-blueprint/commit/c56fe82505b6a88f828769fca55f41c23e3be5c6 — observed 2026-12-19: agent@deepseek.ai resolves to no account",
+        "https://github.com/RESTGroup/hiprc/commit/29bffe4f2ab6d10eea7b9f646c2833867f101b25 — observed 2026-12-19: service@deepseek.com resolves to no account"
+      ],
+      "note": "Observed in public commits; origin unconfirmed. None of the three addresses is linked to a GitHub account as of 2026-12-19, so normalization only unifies the spelling. A bare model name (DeepSeek V4.1 Flash) is a model used through another host, not this agent, and is not matched.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes Agent",
+      "email": "noreply@nousresearch.com",
+      "emails": ["noreply@hermes-agent.nousresearch.com"],
+      "aliases": ["hermes", "hermes agent", "nous hermes"],
+      "patterns": ["^hermes( agent)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22noreply%40nousresearch.com%22 — 19,856 public commits carry the address; Hermes Agent <noreply@nousresearch.com> is the dominant line",
+        "https://github.com/ParaProServices/agent-bus-mcp/commit/0eb843cb84f7ea872e94c189309e10fdd4c189f4 — observed 2026-12-19: the address resolves to no account (GitHub GraphQL authors.user null)",
+        "https://github.com/pitimon/8-habit-ai-dev/commit/1b52ad491394a91f0cf842b6676fc8c9e57d2ced — observed 2026-12-19: hermes@nousresearch.com resolves to the personal account Rafa-Ross, not to a vendor account"
+      ],
+      "note": "Self-hosted, so deployments also write their own address (hermes@<personal domain>, .local hosts). hermes@nousresearch.com is an address variant on the vendor domain that happens to be registered to a personal account; normalization folds it into the canonical address. Neither noreply address is linked to any account.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "phanthy-code",
+      "name": "Phanthy Code",
+      "email": "noreply@phanthy.com",
+      "aliases": ["phanthy", "phanthy code", "phanthycode"],
+      "patterns": ["^phanthy( ?code)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20Phanthy%22 — 514 public commits match, nearly all on one line: Phanthy Code <noreply@phanthy.com>",
+        "https://github.com/Haohao-end/openagent/commit/7e8208270e93ce359bf1fffea58f52eeae2d4248 — observed 2026-12-19: the address resolves to no account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "Observed in public commits; origin (vendor default or convention) unconfirmed, and the address is not linked to any account.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "dumate",
+      "name": "DuMate",
+      "email": "dumate-bot@baidu.com",
+      "aliases": ["dumate", "dumate bot", "baidu dumate"],
+      "patterns": ["^du ?mate( bot)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22dumate-bot%40baidu.com%22 — 323 public commits carry the address, all as DuMate Bot <dumate-bot@baidu.com>",
+        "https://github.com/Romand0/dnd-new-zread-20260814-052853/commit/03741deb946da598544704ceae5ac0a91ca33375 — observed 2026-12-19: the address resolves to no account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "Observed in public commits with the display name DuMate Bot; origin unconfirmed, and the address is not linked to any account.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "office-raccoon",
+      "name": "商汤小浣熊",
+      "email": "noreply@xiaohuanxiong.com",
+      "aliases": ["商汤小浣熊", "小浣熊", "office raccoon", "raccoon office"],
+      "patterns": ["^office raccoon$", "^(商汤)?小浣熊$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22noreply%40xiaohuanxiong.com%22 — 21 public commits carry the address, as 商汤小浣熊 <noreply@xiaohuanxiong.com>",
+        "https://github.com/TPP2002/project-dashboard/commit/4e3d708a3291f863a8c51c9bff0280f5c0214527 — observed 2026-12-19: the address resolves to no account (GitHub GraphQL authors.user null)",
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20Office%20Raccoon%22 — no public commit uses the English name"
+      ],
+      "note": "The trailer is written with the Chinese product name of SenseTime's office agent; the English name Office Raccoon appears in no public commit. Some deployments write a personal address instead, and the address is not linked to any account.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "free-pi",
+      "name": "Free Pi",
+      "email": "noreply@free-pi.ai",
+      "aliases": ["free pi", "free-pi", "free pi agent", "free-pi agent"],
+      "patterns": ["^free[- ]pi( agent)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20Free%20Pi%22 — 36 public commits match; free-pi agent <noreply@free-pi.ai> is the dominant line",
+        "https://github.com/restinpeace-coder/horizon/commit/b27ad3cc39a5ba600eab38d7e1c9bbecc9ed4a3e — observed 2026-12-19: the address resolves to no account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "An independent Pi harness with its own address; unrelated to the pi entry (noreply@pi.dev). Observed at low volume, and the address is not linked to any account.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "autoclaw",
+      "name": "AutoClaw",
+      "email": "autoclaw@z.ai",
+      "aliases": ["autoclaw", "auto claw", "autoclaw agent"],
+      "patterns": ["^auto ?claw( agent)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22Co-authored-by%3A%20AutoClaw%22 — 220 public commits match",
+        "https://github.com/Max-code7997/repo-gym/commit/34943ec66ff61f0a12a14bc45e231969146c99b7 — observed 2026-12-19: AutoClaw <autoclaw@z.ai> resolves to no account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "Most commits carry an undeliverable .local address with a provider suffix in the name (AutoClaw (zai_auto) <autoclaw@local>); only the z.ai address is covered, and it is not linked to any account.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "oh-my-pi",
+      "name": "oh-my-pi",
+      "email": "omp@can.ac",
+      "emails": ["noreply@ohmypi.dev"],
+      "aliases": ["oh my pi", "oh-my-pi", "ohmypi", "omp", "robo.omp", "robo omp"],
+      "patterns": ["^oh[- ]my[- ]pi$", "^robo[ .]?omp$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "roboomp", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22omp%40can.ac%22 — 2,418 public commits carry the address; oh-my-pi <omp@can.ac> and robo.omp <omp@can.ac> are the dominant lines",
+        "https://github.com/bebopsam/xbot/commit/781a51973a1963e328a70bacb7c61029f3a4203a50d07cfa1cd62d620d16547b — observed 2026-12-19: co-author links to the roboomp account (GitHub GraphQL authors.user; also bebopsam/xbot@c4568f1)",
+        "https://api.github.com/users/roboomp — GitHub API: account named robo.omp with omp.sh as its website",
+        "https://github.com/kindly-ai/.github/commit/ddf9ecdfe652c334b1ba2de00cacbaed66c144a6 — observed 2026-12-19: the alternate noreply@ohmypi.dev resolves to no account (GitHub GraphQL authors.user null)"
+      ],
+      "note": "The agent writes its author-domain address, sometimes as `oh-my-pi and <Model>`; the model belongs in Assisted-by. noreply@ohmypi.dev circulates as an unlinked alternate. Placeholder addresses (noreply@example.com) are left to the malformed-email checks.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "reasonix",
+      "name": "Reasonix",
+      "email": "reasonix@deepseek.com",
+      "emails": ["ai-reasonix@deepseek.com"],
+      "aliases": ["reasonix", "reasonix ai"],
+      "patterns": ["^reasonix( ai)?$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-19" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22reasonix%40deepseek.com%22 — 7,969 public commits carry the address; reasonix <reasonix@deepseek.com> is the dominant line",
+        "https://github.com/bogdanadnan/ReasonixEnhanced/commit/3583c9a398b1937524036a88c80e96748d56aa97 — observed 2026-12-19: the address resolves to no account (GitHub GraphQL authors.user null)",
+        "https://github.com/SZz-Gx/MdNotes/commit/986f4c447b5f868235ddd4ab6f68faa31029d0c3 — observed 2026-12-19: the alternate ai-reasonix@deepseek.com resolves to no account"
+      ],
+      "note": "Observed in public commits on the deepseek.com domain; origin unconfirmed, and the address is not linked to any account.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "id": "command-code",
+      "name": "CommandCodeBot",
+      "email": "noreply@commandcode.ai",
+      "aliases": ["commandcodebot", "command code", "commandcode"],
+      "patterns": ["^(command[ -]?code|commandcodebot)( ?cli)?$"],
+      "assistedBy": "Command Code",
+      "linked": "verified",
+      "link": { "status": "linked", "account": "CommandCodeBot", "checkedAt": "2026-12-23" },
+      "sources": [
+        "https://unpkg.com/command-code@1.88.2/dist/cli.mjs — vendor CLI source: when includeCoAuthoredBy is set (default), it appends Co-authored-by: CommandCodeBot <noreply@commandcode.ai>",
+        "https://api.github.com/search/commits?q=%22noreply%40commandcode.ai%22 — 128,164 public commits match; CommandCodeBot <noreply@commandcode.ai> is the dominant line (30 of the 30 sampled)",
+        "https://github.com/alondero/buildmesh/commit/c3ef1bfa694c84d957cd8795d664669866acd4bb — observed 2026-12-23: noreply@commandcode.ai links to the CommandCodeBot account (GitHub GraphQL authors.user)"
+      ],
+      "note": "Vendor CLI default writes CommandCodeBot rather than Command Code; normalization folds Command Code / command-code spellings to CommandCodeBot, while Assisted-by uses the Command Code product name. noreply@commandcode.ai links to the CommandCodeBot account (2026-12-23).",
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "atomcode",
+      "name": "AtomCode",
+      "email": "noreply@atomgit.com",
+      "aliases": ["atomcode", "atom code", "atom-code"],
+      "patterns": ["^atom[ -]?code( ?cli)?$"],
+      "linked": "verified",
+      "link": { "status": "linked", "account": "ag-atomcode", "checkedAt": "2026-12-23" },
+      "sources": [
+        "https://atomgit.com/atomgit_atomcode/atomcode — official AtomCode repository; bundled system prompt in atomcode instructs HEREDOC commits with Co-Authored-By: AtomCode (<model>) <noreply@atomgit.com>",
+        "https://api.github.com/search/commits?q=%22noreply%40atomgit.com%22 — 34,909 public commits match; AtomCode (<model>) <noreply@atomgit.com> dominates (30 of the 30 sampled, e.g. AtomCode (lumen-alpha))",
+        "https://github.com/Arishbutt01/freellmapi/commit/1af04fb6d24273280c035ee26208a4b3e3aaec30 — observed 2026-12-23: noreply@atomgit.com links to the ag-atomcode account (GitHub GraphQL authors.user)"
+      ],
+      "note": "Observed in public commits and linking to the ag-atomcode account (2026-12-23). AtomCode writes the active model in parentheses (e.g. AtomCode (lumen-alpha)); normalization strips the parenthetical and reports the model in the fix notes — carry it into Assisted-by.",
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "doubao",
+      "name": "Doubao",
+      "email": "noreply@doubao.com",
+      "aliases": ["doubao", "豆包", "doubao work"],
+      "patterns": ["^doubao([ -](work|code|cli|agent))?$", "^doubao[- ]?seed[- ]?[\\w.-]+$"],
+      "linked": "documented",
+      "link": { "status": "unlinked", "checkedAt": "2026-12-23" },
+      "sources": [
+        "https://api.github.com/search/commits?q=%22noreply%40doubao.com%22 — 216 public commits match; Doubao, model-name forms (Doubao-Seed-2.1) and 豆包 circulate on this address",
+        "https://github.com/ammelsayed/ammelsayed.github.io/commit/c7b113a159b344dc098007091e2454596ac770c0 — observed 2026-12-23: noreply@doubao.com is not linked to any account (GitHub GraphQL authors.user null)",
+        "https://github.com/baiwumm/agent-site-templates/commit/fa3d1ce2becf4e68455c3184de1ba33175d4f4b4 — observed trailer: Co-authored-by: Doubao <noreply@doubao.com> with Assisted-by: Doubao:Kimi K3.2 Flash"
+      ],
+      "note": "Observed in public commits on noreply@doubao.com; origin unconfirmed, and the address is not linked to any account (GitHub GraphQL authors.user null) as of 2026-12-23. Model-name spellings (e.g. Doubao-Seed-2.1) fold to Doubao and the model belongs in Assisted-by. Doubao Work is installed locally. Variants on doubao@bytedance.com and the placeholder noreply@doubao.invalid are deliberately not alternate emails.",
+      "checkedAt": "2026-12-23"
+    }
+  ],
+  "misattributed": [
+    {
+      "email": "noreply@github.com",
+      "linksTo": "web-flow",
+      "seenFrom": ["Prime Agent"],
+      "sources": [
+        "https://api.github.com/users/web-flow — GitHub API: the account this address resolves to is GitHub Web Flow",
+        "https://github.com/joshsmith-tauceti-test/TauCetiTrial/commit/77593659f9bb6934add05967d7dd33d8a0ba4490 — observed 2026-12-19: Co-Authored-By: Prime Agent <noreply@github.com>; GitHub GraphQL authors.user is web-flow"
+      ],
+      "note": "Not a noreply address in GitHub's sense: it is registered to GitHub's own web-flow account, so the trailer credits GitHub.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "email": "ai@users.noreply.github.com",
+      "linksTo": "ai",
+      "seenFrom": ["DeepAI Code"],
+      "sources": [
+        "https://api.github.com/users/ai — GitHub API: a personal account unrelated to the vendor (type User, created 2008-08-02)",
+        "https://github.com/soulofswords/Incubyte-Software-Craftsperson-Apprenticeship/commit/6a62e505349d0978c7a0168ea90d695a27f32ecc — observed 2026-12-19: Co-authored-by: DeepAI Code <AI@users.noreply.github.com>; GitHub GraphQL authors.user is ai"
+      ],
+      "note": "A guessed login@users.noreply.github.com address that happens to belong to a real person's account; a wrong login here credits a stranger.",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "email": "dot@users.noreply.github.com",
+      "linksTo": "dot",
+      "seenFrom": ["Dots"],
+      "sources": [
+        "https://api.github.com/users/dot — GitHub API: a personal account unrelated to the vendor (type User, created 2008-05-17)",
+        "https://github.com/casper-justus/OneiOS/commit/7864a50607475531d20635ae8ffea8e21badb05e — observed 2026-12-19: Co-authored-by: dot <dot@users.noreply.github.com>; GitHub GraphQL authors.user is dot"
+      ],
+      "note": "A guessed login@users.noreply.github.com address that happens to belong to a real person's account.",
+      "checkedAt": "2026-12-19"
+    }
+  ]
+}

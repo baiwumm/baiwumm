@@ -68,6 +68,26 @@ gh workflow run update-cards.yml -R baiwumm/baiwumm -f cards=projects   # WakaTi
 SVG 卡片在 gist 页只会显示源码，要看效果请直接打开 raw 链接（浏览器会渲染 SVG），
 放进 README 用 `<img>` 引用才是它的正常用法。
 
+## 提交信息
+
+AI 参与的提交按 `.agents/skills/ai-commit-trailer` 的规则写（该 skill 已 vendored 进仓库，
+格式与语义见其 `SKILL.md`）：正文后空一行，接两块 trailer；没有 AI 参与的提交不加。
+
+```text
+feat: ...
+
+Co-authored-by: DeepSeek Harness <noreply@deepseek.com>
+Assisted-by: DeepSeek Harness:deepseek-v4.1-flash
+```
+
+- 身份以 `references/agents.json` 为准，别手写；用
+  `node .agents/skills/ai-commit-trailer/scripts/normalize.mjs resolve "DeepSeek Harness" --model <模型>` 生成。
+- 模型名按实际会话填，不要猜。
+- 仓库已装 `commit-msg` 钩子（`fix --write` + `check --require-assisted-by`），不合规会拦下提交。
+  `.git/hooks` 不进仓库，换机器后重跑
+  `node .agents/skills/ai-commit-trailer/scripts/normalize.mjs hook --install --require-assisted-by`。
+- DeepSeek Harness 这个地址在 GitHub 上未绑定账号（`unlinked`），贡献图里只显示名字、不算贡献。
+
 ## 约束
 
 - 需要 `GH_TOKEN` 的命令一律前置 `infisical run --env prod --`，不要用 `export` 或本地 `.env` 代替；本机不保留 `.env`。
