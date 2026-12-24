@@ -1,38 +1,32 @@
-// 一批「候选卡片」生成器：每张卡写自己的 gist，跑完后由人挑留在主页的。
+// 主页五张卡的生成器：趋势 / 提交 / 项目 / 文章 / SVG，各写各的 gist；
+// 一言、Top 模型、编程语言在各自的 update-*.mjs 里。哪天不想要某张，
+// 删掉 Gist 再从下面的 cards 删注册项即可。
 //
 // Local: infisical run --env prod -- node update-cards.mjs            # 全部
 //        infisical run --env prod -- node update-cards.mjs --only=trend,commits
 // CI:    .github/workflows/update-cards.yml
 //
 // 主页 pinned 卡片 = 代码块预览（带行号、不解析 markdown、约露 5 行），
-// 所以除 SVG 卡外都是纯文本，宽度控制在 52 列以内。
+// 所以除 SVG 卡外都是纯文本，按 5 行 52 列排版（writeGist 的 layout 会把关）。
 import { isDryRun, writeGist } from "./lib/gist.mjs";
 import { fetchRetry } from "./lib/http.mjs";
-import { bar, barChart, compact, padWidth, relative, trim, trimWidth } from "./lib/text.mjs";
+import { badgeData } from "./lib/token-usage.mjs";
+import { wakaStats } from "./lib/wakatime.mjs";
+import { bar, barChart, compact, padWidth, relative, sqrtShare, trim, trimWidth } from "./lib/text.mjs";
 
-const SITE = "https://app.token-usage.cc";
-const PAGE_TOKEN = process.env.TOKEN_USAGE_PAGE_TOKEN || "tu_page_bOlbNTnYObADlBpAbskviq2h66gHzoGL";
 const GH_TOKEN = process.env.GH_TOKEN;
-const WAKA_TOKEN = process.env.WAKATIME_API_KEY;
 const GH_USER = "baiwumm";
 const BLOG_RSS = "https://www.baiwumm.com/rss.xml";
 
+// events / compare 都是公开接口，匿名可读；带 token 只是为了更高的限额。
+// 没有 GH_TOKEN（本机 --dry-run）就别发 Authorization 头，GitHub 会拒「token undefined」。
 const ghHeaders = {
-  Authorization: `token ${GH_TOKEN}`,
+  ...(GH_TOKEN ? { Authorization: `token ${GH_TOKEN}` } : {}),
   Accept: "application/vnd.github+json",
   "User-Agent": "baiwumm-profile-cards",
 };
 
 // ---------------------------------------------------------------- 数据源
-
-async function badgeData() {
-  const res = await fetchRetry(`${SITE}/api/badge/data?token=${encodeURIComponent(PAGE_TOKEN)}`, {
-    headers: { Accept: "application/json", "User-Agent": "baiwumm-profile-cards" },
-  });
-  if (!res.ok) throw new Error(`token-usage 返回 ${res.status}`);
-
-  return res.json();
-}
 
 async function recentCommits(limit = 5) {
   const res = await fetchRetry(`https://api.github.com/users/${GH_USER}/events/public?per_page=100`, {
@@ -77,18 +71,7 @@ async function recentCommits(limit = 5) {
   return rows;
 }
 
-async function wakaProjects() {
-  const res = await fetchRetry("https://wakatime.com/api/v1/users/current/stats/last_7_days", {
-    headers: { Authorization: `Bearer ${WAKA_TOKEN}`, "User-Agent": "baiwumm-profile-cards" },
-  });
-  if (!res.ok) throw new Error(`WakaTime 返回 ${res.status} ${(await res.text()).slice(0, 120)}`);
-
-  const json = await res.json();
-
-  return (json.data?.projects || []).slice(0, 5);
-}
-
-async function latestPosts(limit = 3) {
+async function latestPosts(limit = 4) {
   const res = await fetchRetry(BLOG_RSS, { headers: { "User-Agent": "baiwumm-profile-cards" } });
   if (!res.ok) throw new Error(`RSS 返回 ${res.status}`);
 
@@ -97,12 +80,7 @@ async function latestPosts(limit = 3) {
 
   return items.slice(0, limit).map((item) => {
     const rawTitle = item.match(/<title>([\s\S]*?)<\/title>/)?.[1] || "";
-    const title = rawTitle
-      .replace(/^<!\[CDATA\[|\]\]>$/g, "")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&amp;/g, "&")
-      .trim();
+    const title = decodeEntities(rawTitle.replace(/^<!\[CDATA\[|\]\]>$/g, "")).trim();
     const pub = item.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1] || "";
     const date = new Date(pub);
     // 按北京日期出「月-日」：CI 跑在 UTC，晚上发的文章用本地时区会差一天。
@@ -112,7 +90,15 @@ async function latestPosts(limit = 3) {
   });
 }
 
-// ---------------------------------------------------------------- 卡片
+// RSS 标题里只转义了常见实体，数字 / 十六进制实体也一并解掉
+function decodeEntities(text) {
+  const named = { quot: '"', apos: "'", amp: "&", lt: "<", gt: ">", nbsp: " " };
+
+  return String(text)
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&([a-z]+);/gi, (_, name) => named[name.toLowerCase()] ?? `&${name};`);
+}
 
 /** 北京时间的 YYYY-MM-DD。 */
 function dayKey(date = new Date()) {
@@ -125,7 +111,8 @@ function dayKey(date = new Date()) {
 }
 
 /**
- * 最近 30 个「完整」日期（截止昨天）的 token 用量。
+ * 最近 30 个「完整」日期（截止昨天）的 token 用量，days 与 tokens 一一对应；
+ * 兜底路径（series 无逐日日期）days 是空数组。
  * 上游的 series 末位是今天，但还没走完，画进去会拉低最后一根柱子、也会把半截数字
  * 写进卡片；meta.lastDay 也不一定跟得上，所以优先用 heatmap.cells 里的显式日期。
  */
@@ -142,30 +129,45 @@ function dailySeries(data) {
     })
     .filter((cell) => /^\d{4}-\d{2}-\d{2}$/.test(cell.day) && cell.day < today);
 
-  if (cells.length > 0) return cells.slice(-30).map((cell) => cell.tokens);
+  if (cells.length > 0) {
+    const picked = cells.slice(-30);
+
+    return { days: picked.map((cell) => cell.day), tokens: picked.map((cell) => cell.tokens) };
+  }
 
   const raw = (data.series || []).map(Number);
-  return String(data.meta?.lastDay || "") >= today ? raw.slice(0, -1) : raw;
+  const tokens = String(data.meta?.lastDay || "") >= today ? raw.slice(0, -1) : raw;
+
+  return { days: [], tokens };
 }
+
+// ---------------------------------------------------------------- 卡片
 
 const cards = {
   trend: {
     gist: "0bd0a31ac5a2e854b6784c0e4a919e73",
     file: "📈 Token trend",
     label: "Token 趋势",
+    layout: { lines: 5, cols: 52 },
     async render() {
-      const data = await badgeData();
-      const series = dailySeries(data);
-      if (series.length === 0) throw new Error("series 为空");
+      const { days, tokens } = dailySeries(await badgeData());
+      if (tokens.length === 0) throw new Error("series 为空");
 
-      const yesterday = series.at(-1);
-      const peak = Math.max(...series);
-      const sum = series.reduce((a, b) => a + b, 0);
+      const yesterday = tokens.at(-1);
+      const peak = Math.max(...tokens);
+      const sum = tokens.reduce((a, b) => a + b, 0);
+      const prev = tokens.at(-2);
+      // 前一天没数据或为 0 时环比没有意义，就不显示
+      const delta =
+        prev > 0
+          ? `  ${yesterday >= prev ? "+" : "-"}${Math.round((Math.abs(yesterday - prev) / prev) * 100)}%`
+          : "";
 
       return [
-        `Token 用量 · 近 ${series.length} 天（截至昨天）`,
-        ...barChart(series, 30, 3, true),
-        `昨天 ${compact(yesterday)}   峰值 ${compact(peak)}   合计 ${compact(sum)}`,
+        // 标题写真实截至日期：定时任务连着失败几天时，「截至昨天」会停在旧数据上看不出来
+        `Token 用量 · 近 ${tokens.length} 天（截至 ${days.at(-1)?.slice(5) || "昨天"}）`,
+        ...barChart(tokens, 30, 3, true),
+        `昨天 ${compact(yesterday)}${delta}   峰值 ${compact(peak)}   合计 ${compact(sum)}`,
       ].join("\n");
     },
   },
@@ -174,17 +176,18 @@ const cards = {
     gist: "ea6a7b68e451f4066996c1e1ab7bf64d",
     file: "🕒 Recent commits",
     label: "最近提交",
+    layout: { lines: 5, cols: 52 },
     async render() {
       const rows = await recentCommits(5);
       if (rows.length === 0) throw new Error("没抓到 push 事件");
 
-      return [
-        "最近提交",
-        ...rows.map(
+      // 主页代码框只露 5 行：gist 文件名已经写了「Recent commits」，标题行不占位，5 条全露
+      return rows
+        .map(
           (r) =>
             `${padWidth(trimWidth(r.repo, 14), 14)}  ${padWidth(trimWidth(r.message, 24), 24)}  ${padWidth(relative(r.at), 3, { end: false })}`,
-        ),
-      ].join("\n");
+        )
+        .join("\n");
     },
   },
 
@@ -192,15 +195,26 @@ const cards = {
     gist: "14e15ab291671bab2811c380eb7d0a3c",
     file: "🧩 Coding projects",
     label: "编码项目",
+    layout: { lines: 5, cols: 52 },
     async render() {
-      const projects = await wakaProjects();
+      const stats = await wakaStats();
+      const projects = (stats.projects || []).slice(0, 4);
       if (projects.length === 0) throw new Error("WakaTime 没返回项目");
 
+      // 标题行捎上总时长和日均：5 行的额度里，这比露第 5 个项目值钱
+      const title = [
+        "近 7 天",
+        stats.human_readable_total && `共 ${stats.human_readable_total}`,
+        stats.human_readable_daily_average && `日均 ${stats.human_readable_daily_average}`,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+
       return [
-        "近 7 天 · 项目",
+        trimWidth(title, 52),
         ...projects.map(
           (p) =>
-            `${padWidth(trimWidth(p.name, 16), 16)}  ${padWidth(trimWidth(p.text, 13), 13, { end: false })}  ${bar(p.percent, 12)}  ${String(p.percent.toFixed(1)).padStart(4)}%`,
+            `${padWidth(trimWidth(p.name, 16), 16)}  ${padWidth(trimWidth(p.text, 14), 14, { end: false })}  ${bar(p.percent, 11)}  ${String(p.percent.toFixed(1)).padStart(4)}%`,
         ),
       ].join("\n");
     },
@@ -210,14 +224,12 @@ const cards = {
     gist: "81c93fb591dc2d9d71d0afcc5443c180",
     file: "✍️ Latest posts",
     label: "最新文章",
+    layout: { lines: 5, cols: 52 },
     async render() {
       const posts = await latestPosts(4);
       if (posts.length === 0) throw new Error("RSS 里没解析出文章");
 
-      return [
-        "baiwumm.com · 最新文章",
-        ...posts.map((p) => `${p.stamp}  ${trimWidth(p.title, 34)}`),
-      ].join("\n");
+      return ["baiwumm.com · 最新文章", ...posts.map((p) => `${p.stamp}  ${trimWidth(p.title, 34)}`)].join("\n");
     },
   },
 
@@ -227,7 +239,7 @@ const cards = {
     label: "SVG 卡片",
     async render() {
       const data = await badgeData();
-      const series = dailySeries(data);
+      const { tokens: series } = dailySeries(data);
       const models = (data.models || []).slice(0, 5);
       if (series.length === 0) throw new Error("series 为空");
 
@@ -242,9 +254,11 @@ const cards = {
       const font = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif";
       const bars = series
         .map((value, i) => {
-          const h = Math.max(2, Math.round((value / max) * 86));
+          // 零用量日不画；其余与文字趋势卡同款平方根缩放，尖峰不压扁其余柱子
+          const share = sqrtShare(value, max);
+          const h = value > 0 ? Math.max(2, Math.round(share * 86)) : 0;
           const x = 28 + i * 15;
-          return `<rect x="${x}" y="${158 - h}" width="9" height="${h}" rx="2" fill="#4d6bfe" opacity="${(0.35 + (value / max) * 0.65).toFixed(2)}"/>`;
+          return `<rect x="${x}" y="${158 - h}" width="9" height="${h}" rx="2" fill="#4d6bfe" opacity="${(0.35 + share * 0.65).toFixed(2)}"/>`;
         })
         .join("");
       const rows = models
@@ -307,7 +321,7 @@ for (const id of wanted) {
 
   try {
     const content = await card.render();
-    await writeGist({ token: GH_TOKEN, gistId: card.gist, filename: card.file, content, label: card.label });
+    await writeGist({ token: GH_TOKEN, gistId: card.gist, filename: card.file, content, label: card.label, layout: card.layout });
   } catch (err) {
     failed += 1;
     console.error(`❌ ${card.label}: ${err.message}`);

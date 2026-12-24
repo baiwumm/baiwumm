@@ -6,7 +6,7 @@ GitHub 个人主页仓库。主页钉了六张卡：一言、Top 模型各一个
 
 | 脚本 | 写什么 | 定时任务 |
 | --- | --- | --- |
-| `update-hitokoto.mjs` | 每日一言（Gist `affd7cb8…`） | `update-hitokoto.yml`，每天一次（北京 04:00 = UTC 20:00） |
+| `update-hitokoto.mjs` | 每日一言，限定文学/诗词/哲学、带出处（Gist `affd7cb8…`） | `update-hitokoto.yml`，每天一次（北京 04:00 = UTC 20:00） |
 | `update-waka.mjs` | WakaTime 近 7 天语言占比（Gist `82bf215f…`，当前未钉） | `update-waka.yml`，每天一次（北京 04:15 = UTC 20:15） |
 | `update-models.mjs` | token-usage 全历史 Top 5 模型（Gist `e5755e2a…`） | `update-models.yml`，每天一次（北京 04:30 = UTC 20:30） |
 | `update-cards.mjs` | 趋势 / 提交 / 项目 / 文章 / SVG 五张（见下） | `update-cards.yml`，每天一次（北京 05:00 = UTC 21:00） |
@@ -32,8 +32,8 @@ infisical run --env prod -- node -e "console.log(!!process.env.GH_TOKEN)"   # �
 infisical run --env prod -- node update-hitokoto.mjs   # 注入式，本机不落盘
 ```
 
-调格式时加 `--dry-run`：只把渲染结果打到终端、不写 Gist（也不要求 `GH_TOKEN`），
-例如 `node update-cards.mjs --only=trend,posts --dry-run`。
+调格式时加 `--dry-run`：只把渲染结果打到终端、不写 Gist（也不要求 `GH_TOKEN`；
+`update-waka` 例外，取数本身就要 WakaTime token），例如 `node update-cards.mjs --only=trend,posts --dry-run`。
 
 `update-waka.mjs` 本机跑不了：它还要 WakaTime 的个人 OAuth token，而这个 token
 只存在仓库 secret `WAKATIME_API_KEY` 里（Infisical 项目 `baiwumm` 只有 `GH_TOKEN`）。
@@ -46,8 +46,10 @@ token-usage 的 README 里，不是密钥（可用 `TOKEN_USAGE_PAGE_TOKEN` 覆�
 卡片必须是纯文本：主页的 pinned gist 卡片按代码块渲染（带行号、不解析 markdown、
 大约只露 5 行），markdown 表格和 `<img>` 图标到那里只会显示成源码。所以每行就是
 「模型名 + 紧凑 token + 15 格条 + 占比」，靠等宽字符对齐，长度控制在 5 行 52 列。
+所有纯文本卡都按这个版式出，`writeGist` 的 `layout` 参数会检查：dry-run 超限直接报错，
+真跑打警告（内容仍然合法，比卡在旧数据上强）。
 
-## 候选卡片
+## 卡片
 
 `update-cards.mjs` 一次跑五张卡（各写各的 Gist）；哪天不想要某张，删 Gist
 再从这里删注册项即可。卡片定义都在该文件的 `cards` 对象里，`--only=` 可只跑其中几张：
@@ -59,9 +61,9 @@ gh workflow run update-cards.yml -R baiwumm/baiwumm -f cards=projects   # WakaTi
 
 | id | 内容 | Gist |
 | --- | --- | --- |
-| `trend` | token 用量近 30 天柱状图（3 行高，平方根缩放，只画到昨天）+ 昨天/峰值/合计 | `0bd0a31a…` |
-| `commits` | 最近 5 次提交（events 接口已不给 commits，脚本按 head/before 走 compare） | `ea6a7b68…` |
-| `projects` | WakaTime 近 7 天项目占比 | `14e15ab2…` |
+| `trend` | token 用量近 30 天柱状图（3 行高，平方根缩放，只画到昨天）+ 昨天/环比/峰值/合计，标题写截至日期 | `0bd0a31a…` |
+| `commits` | 最近 5 次提交，无标题行（events 接口已不给 commits，脚本按 head/before 走 compare） | `ea6a7b68…` |
+| `projects` | WakaTime 近 7 天项目占比（标题带总时长/日均，露 4 个项目） | `14e15ab2…` |
 | `posts` | 博客 RSS 最新 4 篇 | `81c93fb5…` |
 | `card` | SVG 卡片（30 天柱状 + Top 模型），唯一能放真图的一张 | `1efa450d…` |
 
