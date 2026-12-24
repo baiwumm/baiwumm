@@ -1,4 +1,4 @@
-// 主页五张卡的生成器：趋势 / 提交 / 项目 / 文章 / SVG，各写各的 gist；
+// 主页六张卡的生成器：趋势 / 提交 / 项目 / 文章 / 工具 / SVG，各写各的 gist；
 // 一言、Top 模型、编程语言在各自的 update-*.mjs 里。哪天不想要某张，
 // 删掉 Gist 再从下面的 cards 删注册项即可。
 //
@@ -230,6 +230,31 @@ const cards = {
       if (posts.length === 0) throw new Error("RSS 里没解析出文章");
 
       return ["baiwumm.com · 最新文章", ...posts.map((p) => `${p.stamp}  ${trimWidth(p.title, 34)}`)].join("\n");
+    },
+  },
+
+  tools: {
+    gist: "758748e1516d123104571001a6d5d434",
+    file: "🛠️ Top tools",
+    label: "Top 工具",
+    layout: { lines: 5, cols: 52 },
+    async render() {
+      const data = await badgeData();
+      const tools = (data.sources || []).slice(0, 5);
+      if (tools.length === 0) throw new Error("接口没返回工具数据");
+
+      // sources.share 是 0~1 的小数；版式与模型卡同款：名称 + token + 条 + 占比
+      return tools
+        .map((t) => {
+          const percent = (Number(t.share) || 0) * 100;
+          return [
+            padWidth(trimWidth(t.label, 20), 20),
+            compact(t.tokens).padStart(6),
+            bar(percent, 15),
+            `${percent.toFixed(1).padStart(4)}%`,
+          ].join("  ");
+        })
+        .join("\n");
     },
   },
 

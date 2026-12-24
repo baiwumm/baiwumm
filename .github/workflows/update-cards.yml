@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       cards:
-        description: '逗号分隔的卡片 id（trend,commits,projects,posts,card），留空=全部'
+        description: '逗号分隔的卡片 id（trend,commits,projects,posts,tools,card），留空=全部'
         required: false
 
 permissions:

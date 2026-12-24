@@ -1,7 +1,7 @@
 # AGENTS.md
 
 GitHub 个人主页仓库。主页钉了六张卡：一言、Top 模型各一个脚本，趋势 / 文章 / 项目 / 提交
-由 `update-cards.mjs` 生成；没钉的「编程语言」「SVG 卡」两个 Gist 也保留着，随时能换回来。
+由 `update-cards.mjs` 生成；没钉的「编程语言」「SVG 卡」「Top 工具」三个 Gist 也保留着，随时能换回来。
 四张定时任务都在清晨错开跑（GitHub 调度常有几小时延迟，实际落点通常在凌晨到清早）。
 
 | 脚本 | 写什么 | 定时任务 |
@@ -9,7 +9,7 @@ GitHub 个人主页仓库。主页钉了六张卡：一言、Top 模型各一个
 | `update-hitokoto.mjs` | 每日一言，限定文学/诗词/哲学、带出处（Gist `affd7cb8…`） | `update-hitokoto.yml`，每天一次（北京 04:00 = UTC 20:00） |
 | `update-waka.mjs` | WakaTime 近 7 天语言占比（Gist `82bf215f…`，当前未钉） | `update-waka.yml`，每天一次（北京 04:15 = UTC 20:15） |
 | `update-models.mjs` | token-usage 全历史 Top 5 模型（Gist `e5755e2a…`） | `update-models.yml`，每天一次（北京 04:30 = UTC 20:30） |
-| `update-cards.mjs` | 趋势 / 提交 / 项目 / 文章 / SVG 五张（见下） | `update-cards.yml`，每天一次（北京 05:00 = UTC 21:00） |
+| `update-cards.mjs` | 趋势 / 提交 / 项目 / 文章 / 工具 / SVG 六张（见下） | `update-cards.yml`，每天一次（北京 05:00 = UTC 21:00） |
 
 卡片 Gist 钉在个人主页上，不嵌进 README。
 
@@ -51,7 +51,7 @@ token-usage 的 README 里，不是密钥（可用 `TOKEN_USAGE_PAGE_TOKEN` 覆�
 
 ## 卡片
 
-`update-cards.mjs` 一次跑五张卡（各写各的 Gist）；哪天不想要某张，删 Gist
+`update-cards.mjs` 一次跑六张卡（各写各的 Gist）；哪天不想要某张，删 Gist
 再从这里删注册项即可。卡片定义都在该文件的 `cards` 对象里，`--only=` 可只跑其中几张：
 
 ```bash
@@ -65,6 +65,7 @@ gh workflow run update-cards.yml -R baiwumm/baiwumm -f cards=projects   # WakaTi
 | `commits` | 最近 5 次提交，无标题行（events 接口已不给 commits，脚本按 head/before 走 compare） | `ea6a7b68…` |
 | `projects` | WakaTime 近 7 天项目占比（标题带总时长/日均，露 4 个项目） | `14e15ab2…` |
 | `posts` | 博客 RSS 最新 4 篇 | `81c93fb5…` |
+| `tools` | 全历史 Top 5 工具（badge 接口的 sources，和模型卡同一请求；当前未钉） | `758748e1…` |
 | `card` | SVG 卡片（30 天柱状 + Top 模型），唯一能放真图的一张 | `1efa450d…` |
 
 SVG 卡片在 gist 页只会显示源码，要看效果请直接打开 raw 链接（浏览器会渲染 SVG），
