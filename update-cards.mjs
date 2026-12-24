@@ -115,6 +115,40 @@ async function latestPosts(limit = 3) {
 
 // ---------------------------------------------------------------- 卡片
 
+/** 北京时间的 YYYY-MM-DD。 */
+function dayKey(date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+/**
+ * 最近 30 个「完整」日期（截止昨天）的 token 用量。
+ * 上游的 series 末位是今天，但还没走完，画进去会拉低最后一根柱子、也会把半截数字
+ * 写进卡片；meta.lastDay 也不一定跟得上，所以优先用 heatmap.cells 里的显式日期。
+ */
+function dailySeries(data) {
+  const today = dayKey();
+  const cells = (data.heatmap?.cells || [])
+    .map((cell) => {
+      // 接口里每个 cell 是 ["YYYY-MM-DD", tokens, ?] 的数组；兼容一下对象形态
+      const tuple = Array.isArray(cell) ? cell : cell?.value;
+      return {
+        day: String(tuple?.[0] || ""),
+        tokens: Number(tuple?.[1] || 0),
+      };
+    })
+    .filter((cell) => /^\d{4}-\d{2}-\d{2}$/.test(cell.day) && cell.day < today);
+
+  if (cells.length > 0) return cells.slice(-30).map((cell) => cell.tokens);
+
+  const raw = (data.series || []).map(Number);
+  return String(data.meta?.lastDay || "") >= today ? raw.slice(0, -1) : raw;
+}
+
 const cards = {
   trend: {
     gist: "0bd0a31ac5a2e854b6784c0e4a919e73",
@@ -122,19 +156,7 @@ const cards = {
     label: "Token 趋势",
     async render() {
       const data = await badgeData();
-      const raw = (data.series || []).map(Number);
-      if (raw.length === 0) throw new Error("series 为空");
-
-      // 末位如果是「今天」，那是还没走完的半天数据，画进去会拉低最后一根柱子、
-      // 也会把「今天已用多少」这种半截数字写进卡片。只统计到昨天为止的完整日期。
-      const todayKey = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Shanghai",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      }).format(new Date());
-      const series =
-        String(data.meta?.lastDay || "") >= todayKey ? raw.slice(0, -1) : raw;
+      const series = dailySeries(data);
       if (series.length === 0) throw new Error("series 为空");
 
       const yesterday = series.at(-1);
@@ -206,7 +228,7 @@ const cards = {
     label: "SVG 卡片",
     async render() {
       const data = await badgeData();
-      const series = (data.series || []).map(Number).slice(-30);
+      const series = dailySeries(data);
       const models = (data.models || []).slice(0, 5);
       if (series.length === 0) throw new Error("series 为空");
 
