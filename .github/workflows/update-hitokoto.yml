@@ -2,7 +2,7 @@ name: Update Hitokoto
 
 on:
   schedule:
-    - cron: '0 0 * * *' # 每天 UTC 0 点触发
+    - cron: '0 20 * * *' # 每天 UTC 20:00 = 北京时间 04:00（GitHub 调度常有几小时延迟，实际落点通常在凌晨到清早）
   workflow_dispatch: {} # 可手动触发
 
 permissions:

@@ -2,11 +2,11 @@ name: Update Cards
 
 on:
   schedule:
-    - cron: '30 23 * * *' # 每天 UTC 23:30 = 北京时间次日 07:30，错开一言/语言/模型三张卡
+    - cron: '0 21 * * *' # 每天 UTC 21:00 = 北京时间 05:00
   workflow_dispatch:
     inputs:
       cards:
-        description: '逗号分隔的卡片 id（trend,commits,streak,projects,posts,card），留空=全部'
+        description: '逗号分隔的卡片 id（trend,commits,projects,posts,card），留空=全部'
         required: false
 
 permissions:

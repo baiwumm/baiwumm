@@ -2,7 +2,7 @@ name: Update Models
 
 on:
   schedule:
-    - cron: '0 23 * * *' # 每天 UTC 23:00 = 北京时间次日 07:00（与一言 08:00、编码语言 06:00 错开）
+    - cron: '30 20 * * *' # 每天 UTC 20:30 = 北京时间 04:30
   workflow_dispatch: {} # 可手动触发
 
 permissions:

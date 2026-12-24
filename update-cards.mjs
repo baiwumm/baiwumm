@@ -122,17 +122,29 @@ const cards = {
     label: "Token 趋势",
     async render() {
       const data = await badgeData();
-      const series = (data.series || []).map(Number);
+      const raw = (data.series || []).map(Number);
+      if (raw.length === 0) throw new Error("series 为空");
+
+      // 末位如果是「今天」，那是还没走完的半天数据，画进去会拉低最后一根柱子、
+      // 也会把「今天已用多少」这种半截数字写进卡片。只统计到昨天为止的完整日期。
+      const todayKey = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Shanghai",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date());
+      const series =
+        String(data.meta?.lastDay || "") >= todayKey ? raw.slice(0, -1) : raw;
       if (series.length === 0) throw new Error("series 为空");
 
-      const today = series.at(-1);
+      const yesterday = series.at(-1);
       const peak = Math.max(...series);
       const sum = series.reduce((a, b) => a + b, 0);
 
       return [
-        "Token 用量 · 近 30 天",
+        "Token 用量 · 近 30 天（截至昨天）",
         ...barChart(series, 30, 3, true),
-        `今天 ${compact(today)}   峰值 ${compact(peak)}   合计 ${compact(sum)}`,
+        `昨天 ${compact(yesterday)}   峰值 ${compact(peak)}   合计 ${compact(sum)}`,
       ].join("\n");
     },
   },

@@ -2,7 +2,7 @@ name: Update Waka
 
 on:
   schedule:
-    - cron: '0 22 * * *' # 每天 UTC 22:00 = 北京时间次日 06:00
+    - cron: '15 20 * * *' # 每天 UTC 20:15 = 北京时间 04:15
   workflow_dispatch: {} # 可手动触发
 
 permissions:
